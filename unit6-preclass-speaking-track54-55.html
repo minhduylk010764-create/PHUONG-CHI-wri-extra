@@ -265,8 +265,7 @@ $("#send").onclick=function(){
     status.textContent="⏳ Đang tải PDF lên Drive của thầy…";
     var sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
     var body=JSON.stringify({sid:sid,student:st.name.trim(),lesson:LESSON,pdf:uri,summary:"Bai 04: "+sc.s4.found+"/"+TOTAL04+" (nham "+sc.s4.wrong+"); Bai 07: "+sc.s7+"/13"});
-    return fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body})
-      .catch(function(){}).then(function(){status.textContent="⏳ Đang lấy link PDF…";return poll(sid,0)});
+    return sendForm(sid,body);
   }).then(function(res){
     if(!res||!res.ok)throw new Error(res&&res.error||"lỗi máy chủ");
     st.link=res.url;save();showLink();status.textContent="";
@@ -275,6 +274,16 @@ $("#send").onclick=function(){
     status.textContent="❌ Chưa nộp được ("+err.message+"). Em kiểm tra mạng rồi bấm Nộp lại nhé. Nếu vẫn lỗi, báo thầy qua Zalo.";
   }).then(function(){busy=false;$("#send").disabled=false});
 };
+function sendForm(sid,body){return new Promise(function(ok,no){
+  var fr=document.getElementById("nbframe");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="nbframe";fr.style.display="none";document.body.appendChild(fr)}
+  var f=document.createElement("form");f.method="POST";f.action=SUBMIT_URL;f.target="nbframe";f.acceptCharset="UTF-8";f.style.display="none";
+  var i=document.createElement("input");i.type="hidden";i.name="payload";i.value=body;f.appendChild(i);document.body.appendChild(f);
+  var finished=false;function fin(d,err){if(finished)return;finished=true;window.removeEventListener("message",onm);clearTimeout(t1);f.remove();err?no(err):ok(d)}
+  function onm(ev){var d=ev.data;if(d&&d.nopbai&&d.nopbai.sid===sid)fin(d.nopbai)}
+  window.addEventListener("message",onm);
+  var t1=setTimeout(function(){$("#status").textContent="⏳ Đang lấy link PDF…";poll(sid,0).then(function(d){fin(d)},function(e){fin(null,e)})},12000);
+  f.submit();
+})}
 function jsonp(url,sid){return new Promise(function(ok,no){var cb="_nb"+Math.random().toString(36).slice(2),s=document.createElement("script"),done=function(){delete window[cb];s.remove()};
   var tm=setTimeout(function(){done();no(new Error("timeout"))},15000);
   window[cb]=function(d){clearTimeout(tm);done();ok(d)};s.onerror=function(){clearTimeout(tm);done();no(new Error("network"))};
