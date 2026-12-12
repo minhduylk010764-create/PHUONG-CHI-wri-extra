@@ -287,7 +287,7 @@ function sendForm(sid,body){return new Promise(function(ok,no){
 function jsonp(url,sid){return new Promise(function(ok,no){var cb="_nb"+Math.random().toString(36).slice(2),s=document.createElement("script"),done=function(){delete window[cb];s.remove()};
   var tm=setTimeout(function(){done();no(new Error("timeout"))},15000);
   window[cb]=function(d){clearTimeout(tm);done();ok(d)};s.onerror=function(){clearTimeout(tm);done();no(new Error("network"))};
-  s.src=url+(url.indexOf("?")<0?"?":"&")+"sid="+encodeURIComponent(sid)+"&cb="+cb;document.head.appendChild(s)})}
+  s.src=url+(url.indexOf("?")<0?"?":"&")+"nbid="+encodeURIComponent(sid)+"&nbcb="+cb;document.head.appendChild(s)})}
 function poll(sid,n){return jsonp(SUBMIT_URL,sid).then(function(d){if(d&&d.pending){if(n>=20)throw new Error("máy chủ chưa trả lời");return new Promise(function(r){setTimeout(r,2500)}).then(function(){return poll(sid,n+1)})}return d},function(e){if(n>=20)throw e;return new Promise(function(r){setTimeout(r,2500)}).then(function(){return poll(sid,n+1)})})}
 function showLink(){if(!st.link)return;$("#linkbox").classList.add("show");$("#pdflink").value=st.link;$("#open").href=st.link}
 $("#copy").onclick=function(){var i=$("#pdflink");i.select();try{navigator.clipboard.writeText(i.value).then(function(){toast("Đã copy link! Dán vào sheet nộp bài nhé.")},function(){document.execCommand("copy");toast("Đã copy link!")})}catch(e){document.execCommand("copy");toast("Đã copy link!")}};
