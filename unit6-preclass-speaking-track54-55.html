@@ -90,13 +90,14 @@ section{padding:26px 0 6px}
 .status.err{color:#ffb4a8}
 footer{color:var(--mute);text-align:center;font-size:14px;padding:26px 0 40px}
 /* report for PDF */
-#report{position:fixed;left:-10000px;top:0;width:760px;background:#fff;color:#111;font:14px/1.6 "Be Vietnam Pro",Arial,sans-serif;padding:28px}
-#report h3{font-size:20px;margin:0 0 4px;color:#232046}
-#report .rp{border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin:12px 0}
-#report .rp p{margin:4px 0}
-#report mark{padding:0 3px;border-radius:3px}
-#report .g{background:#d7f2e1}#report .r{background:#fbd5d2;text-decoration:line-through}#report .m{background:#ffe3b3}
-#report table{border-collapse:collapse;width:100%;font-size:13px}#report td,#report th{border:1px solid #ccc;padding:4px 6px;text-align:left}
+#report{display:none}
+.rpt{width:760px;background:#fff;color:#111;font:14px/1.6 "Be Vietnam Pro",Arial,sans-serif;padding:28px}
+.rpt h3{font-size:20px;margin:0 0 4px;color:#232046}
+.rpt .rp{border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin:12px 0}
+.rpt .rp p{margin:4px 0}
+.rpt mark{padding:0 3px;border-radius:3px}
+.rpt .g{background:#d7f2e1}.rpt .r{background:#fbd5d2;text-decoration:line-through}.rpt .m{background:#ffe3b3}
+.rpt table{border-collapse:collapse;width:100%;font-size:13px}.rpt td,.rpt th{border:1px solid #ccc;padding:4px 6px;text-align:left}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--night);color:#fff;padding:10px 18px;border-radius:12px;transition:transform .3s;z-index:20;max-width:90vw}
 .toast.show{transform:translateX(-50%) translateY(0)}
 </style></head>
@@ -258,9 +259,8 @@ $("#send").onclick=function(){
   var sc=buildReport(),status=$("#status");status.className="status";
   if(typeof html2pdf==="undefined"){status.className="status err";status.textContent="Không tạo được PDF (mạng yếu). Em tải lại trang rồi thử lại nhé.";return}
   busy=true;$("#send").disabled=true;status.textContent="⏳ Đang tạo file PDF…";
-  var el=$("#report");el.style.left="0";el.style.zIndex="-1";
-  html2pdf().set({margin:8,filename:"bai-lam.pdf",image:{type:"jpeg",quality:0.92},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4"}}).from(el).outputPdf("datauristring").then(function(uri){
-    el.style.left="-10000px";
+  var src='<div class="rpt">'+$("#report").innerHTML+'</div>';window.scrollTo(0,0);
+  html2pdf().set({margin:8,filename:"bai-lam.pdf",image:{type:"jpeg",quality:0.92},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","avoid-all"]}}).from(src).outputPdf("datauristring").then(function(uri){
     if(!SUBMIT_URL||SUBMIT_URL.indexOf("{{")===0){throw new Error("chưa cài link nộp bài")}
     status.textContent="⏳ Đang tải PDF lên Drive của thầy…";
     var sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -270,7 +270,7 @@ $("#send").onclick=function(){
     if(!res||!res.ok)throw new Error(res&&res.error||"lỗi máy chủ");
     st.link=res.url;save();showLink();status.textContent="";
   }).catch(function(err){
-    el.style.left="-10000px";status.className="status err";
+    status.className="status err";
     status.textContent="❌ Chưa nộp được ("+err.message+"). Em kiểm tra mạng rồi bấm Nộp lại nhé. Nếu vẫn lỗi, báo thầy qua Zalo.";
   }).then(function(){busy=false;$("#send").disabled=false});
 };
