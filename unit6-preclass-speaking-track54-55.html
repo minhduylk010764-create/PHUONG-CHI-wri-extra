@@ -263,7 +263,10 @@ $("#send").onclick=function(){
     el.style.left="-10000px";
     if(!SUBMIT_URL||SUBMIT_URL.indexOf("{{")===0){throw new Error("chưa cài link nộp bài")}
     status.textContent="⏳ Đang tải PDF lên Drive của thầy…";
-    return fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({student:st.name.trim(),lesson:LESSON,pdf:uri,summary:"Bai 04: "+sc.s4.found+"/"+TOTAL04+" (nham "+sc.s4.wrong+"); Bai 07: "+sc.s7+"/13"})}).then(function(r){return r.json()});
+    var sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    var body=JSON.stringify({sid:sid,student:st.name.trim(),lesson:LESSON,pdf:uri,summary:"Bai 04: "+sc.s4.found+"/"+TOTAL04+" (nham "+sc.s4.wrong+"); Bai 07: "+sc.s7+"/13"});
+    return fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body})
+      .catch(function(){}).then(function(){status.textContent="⏳ Đang lấy link PDF…";return poll(sid,0)});
   }).then(function(res){
     if(!res||!res.ok)throw new Error(res&&res.error||"lỗi máy chủ");
     st.link=res.url;save();showLink();status.textContent="";
@@ -272,6 +275,11 @@ $("#send").onclick=function(){
     status.textContent="❌ Chưa nộp được ("+err.message+"). Em kiểm tra mạng rồi bấm Nộp lại nhé. Nếu vẫn lỗi, báo thầy qua Zalo.";
   }).then(function(){busy=false;$("#send").disabled=false});
 };
+function jsonp(url,sid){return new Promise(function(ok,no){var cb="_nb"+Math.random().toString(36).slice(2),s=document.createElement("script"),done=function(){delete window[cb];s.remove()};
+  var tm=setTimeout(function(){done();no(new Error("timeout"))},15000);
+  window[cb]=function(d){clearTimeout(tm);done();ok(d)};s.onerror=function(){clearTimeout(tm);done();no(new Error("network"))};
+  s.src=url+(url.indexOf("?")<0?"?":"&")+"sid="+encodeURIComponent(sid)+"&cb="+cb;document.head.appendChild(s)})}
+function poll(sid,n){return jsonp(SUBMIT_URL,sid).then(function(d){if(d&&d.pending){if(n>=20)throw new Error("máy chủ chưa trả lời");return new Promise(function(r){setTimeout(r,2500)}).then(function(){return poll(sid,n+1)})}return d},function(e){if(n>=20)throw e;return new Promise(function(r){setTimeout(r,2500)}).then(function(){return poll(sid,n+1)})})}
 function showLink(){if(!st.link)return;$("#linkbox").classList.add("show");$("#pdflink").value=st.link;$("#open").href=st.link}
 $("#copy").onclick=function(){var i=$("#pdflink");i.select();try{navigator.clipboard.writeText(i.value).then(function(){toast("Đã copy link! Dán vào sheet nộp bài nhé.")},function(){document.execCommand("copy");toast("Đã copy link!")})}catch(e){document.execCommand("copy");toast("Đã copy link!")}};
 paint04();paint07();refresh();showLink();
