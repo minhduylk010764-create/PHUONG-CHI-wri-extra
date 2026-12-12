@@ -180,7 +180,7 @@ footer{padding:30px 0 60px;color:var(--mute);font-size:14px}
 </section>
 <section id="bai-nghe">
  <h2>Phần 2 · 10 bài tập Skills Module</h2>
- <p class="lead">Mỗi bài: đọc hướng dẫn, nghe, chọn đáp án rồi bấm <b>Kiểm tra</b>. Câu đúng hiện <b>xanh</b>, câu sai hiện <b>đỏ</b> kèm 💡 gợi ý (không hiện đáp án): em sửa rồi bấm Kiểm tra lại. Script mở sau khi em đã kiểm tra 2 lần (hoặc đúng hết). Bài 10 làm như thi thật, nghe tối đa 3 lần.</p>
+ <p class="lead">Mỗi bài: đọc hướng dẫn, nghe, chọn đáp án rồi bấm <b>Kiểm tra</b>. Bài sau chỉ mở khi em đạt <b>ít nhất 70%</b> ở bài trước (được sửa và kiểm tra lại nhiều lần). Câu đúng hiện <b>xanh</b>, câu sai hiện <b>đỏ</b> kèm 💡 gợi ý (không hiện đáp án): em sửa rồi bấm Kiểm tra lại. Script mở sau khi em đã kiểm tra 2 lần (hoặc đúng hết). Bài 10 làm như thi thật, nghe tối đa 3 lần.</p>
  <div id="exs"></div>
 </section>
 <section id="ket-qua">
@@ -222,7 +222,7 @@ const D={"V": [{"w": "give someone a lift", "pos": "v. phr", "ipa": "/ɡɪv ə l
 const KEY='ms1-u6-listening-post-v3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={nm:'',qi:0,qa:{},qt:{},ex:{},chk:{},first:{},plays:{},dec:{},tr:{},trc:0,sh:{},link:''};
+let S={best:{},trb:0,nm:'',qi:0,qa:{},qt:{},ex:{},chk:{},first:{},plays:{},dec:{},tr:{},trc:0,sh:{},link:''};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ex)S=Object.assign(S,v)}catch(e){}
 if(location.hash==='#mo-khoa'){S.qa=S.qa||{};D.Q.forEach((q,i)=>{if(S.qa[i]==null)S.qa[i]=q.a});S.qt=S.qt||{};D.Q.forEach((q,i)=>{S.qt[i]=[q.a]});S.qi=D.Q.length;S.plays={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -253,10 +253,10 @@ function renderQuiz(){
  const el=$('quiz');
  if(quizDone()&&S.qi>=D.Q.length){
   const sc=quizScore();
-  el.innerHTML=`<div class="ch"><div class="no">B</div><div><h3>Trắc nghiệm từ vựng: xong!</h3><p class="en">Phần bài nghe đã mở</p></div></div>
-  <p class="big" style="margin:10px 0 0">${sc}/${D.Q.length}</p><p class="prog">Số câu đúng ngay lần đầu.</p>
+  el.innerHTML=`<div class="ch"><div class="no">B</div><div><h3>Trắc nghiệm từ vựng: xong!</h3><p class="en">${sc>=QMIN?'Bài 1 đã mở':'Chưa đạt 70%'}</p></div></div>
+  <p class="big" style="margin:10px 0 0">${sc}/${D.Q.length}</p><p class="prog">Số câu đúng ngay lần đầu.</p>${sc>=QMIN?'':`<p class="hintx" style="font-size:16px">Em cần đúng ít nhất ${QMIN}/${D.Q.length} câu ngay lần đầu để mở bài nghe. Xem lại thẻ từ rồi bấm “Làm lại trắc nghiệm” nhé.</p>`}
   <div class="acts"><button class="btn g" id="qre">Làm lại trắc nghiệm</button><a class="btn" href="#bai-nghe" style="display:inline-grid;place-items:center;text-decoration:none">Sang bài nghe →</a></div>`;
-  $('qre').onclick=()=>{S.qa={};S.qt={};S.qi=0;save();renderQuiz();renderEx();prog()};return}
+  $('qre').onclick=()=>{S.qa={};S.qt={};S.qi=0;save();renderQuiz();prog()};return}
  const i=Math.min(S.qi,D.Q.length-1),q=D.Q[i],first=S.qa[i],tries=(S.qt[i]||[]),solved=tries.includes(q.a);
  el.innerHTML=`<div class="ch"><div class="no">B</div><div><h3>Trắc nghiệm từ vựng</h3><p class="en">Câu ${i+1}/${D.Q.length} · không nhìn lại thẻ nhé</p></div></div>
  <p class="qq">${esc(q.q)}</p>
@@ -332,10 +332,22 @@ function exHTML(e){
  ${e.script?`<details class="sc" ${so?'':'aria-disabled="true"'}><summary>${so?'📄 Xem script':'🔒 Script mở sau khi em kiểm tra 2 lần (hoặc đúng hết)'}</summary>${so?`<div class="script">${e.script}</div>`:''}</details>`:''}
  </article>`;
 }
+const need=n=>Math.ceil(n*0.7-1e-9);
+const QMIN=need(D.Q.length);
+const quizPass=()=>quizDone()&&S.qi>=D.Q.length&&quizScore()>=QMIN;
+const passEx=e=>(S.best[e.n]||0)>=need(e.qs.length);
+const exOpen=i=>i===0?quizPass():passEx(D.EX[i-1]);
+const lastEx=()=>D.EX[D.EX.length-1];
+const decOpen=()=>passEx(lastEx());
+const decDone=()=>decOpen()&&wrongList().every(x=>{const d=S.dec[x.id]||{};return (d.a||'').trim()&&(d.b||'').trim()});
+const TRMIN=need(5);
+const trPass=()=>(S.trb||0)>=TRMIN;
+const lockHTML=(no,h,msg)=>`<div class="ch"><div class="no" style="background:var(--mute)">🔒</div><div><h3>${h}</h3><p class="en">${msg}</p></div></div>`;
+function lockedEx(e,i){const p=i===0?null:D.EX[i-1];return `<article class="card locked" id="bai-${e.n}" data-n="${e.n}">${lockHTML('',`Bài ${e.n} · ${esc(e.h)}`,i===0?`Làm xong trắc nghiệm từ vựng và đúng ít nhất ${QMIN}/${D.Q.length} câu để mở.`:`Đạt ít nhất ${need(p.qs.length)}/${p.qs.length} câu (70%) ở Bài ${p.n} để mở bài này.`)}</article>`}
 function renderEx(){
  const box=$('exs');
- if(!quizDone()||S.qi<D.Q.length){box.innerHTML=`<div class="lockbox"><p style="font-size:30px;margin:0">🔒</p><p>Làm xong <b>trắc nghiệm từ vựng</b> ở Phần 1 để mở 10 bài tập.</p><a class="btn" href="#quiz" style="display:inline-grid;place-items:center;text-decoration:none">Về Phần 1</a></div>`;return}
- box.innerHTML=D.EX.map(exHTML).join('');D.EX.forEach(e=>bindEx(e));
+ if(!quizPass()){box.innerHTML=`<div class="lockbox"><p style="font-size:30px;margin:0">🔒</p><p>Làm xong <b>trắc nghiệm từ vựng</b> ở Phần 1 và đúng ít nhất <b>${QMIN}/${D.Q.length}</b> câu (70%) để mở 10 bài tập.</p><a class="btn" href="#quiz" style="display:inline-grid;place-items:center;text-decoration:none">Về Phần 1</a></div>`;return}
+ box.innerHTML=D.EX.map((e,i)=>exOpen(i)?exHTML(e):lockedEx(e,i)).join('');D.EX.forEach((e,i)=>{if(exOpen(i))bindEx(e)});
 }
 function bindEx(e){
  const el=$('bai-'+e.n);
@@ -344,29 +356,32 @@ function bindEx(e){
  el.querySelectorAll('input[type=text]').forEach(s=>s.oninput=()=>set(+s.dataset.k,s.value));
  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{set(+b.dataset.k,+b.dataset.j);b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  el.querySelector('[data-chk]').onclick=()=>{const a=S.ex[e.n]||{},miss=e.qs.filter((q,k)=>a[k]==null||a[k]==='').length;
-  if(miss&&!confirmMiss(el,miss))return;S.chk[e.n]=nChk(e.n)+1;if(S.first[e.n]==null)S.first[e.n]=exScore(e);save();rerender(e);
+  if(miss&&!confirmMiss(el,miss))return;const was=passEx(e);S.chk[e.n]=nChk(e.n)+1;if(S.first[e.n]==null)S.first[e.n]=exScore(e);S.best[e.n]=Math.max(S.best[e.n]||0,exScore(e));save();rerender(e);const ix=D.EX.indexOf(e);if(!was&&passEx(e)){if(D.EX[ix+1]){const nx=D.EX[ix+1];rerender(nx);toast(`Đạt 70%! Bài ${nx.n} đã mở 🎉`)}else{renderRes();toast('Đạt 70%! Phần Giải mã lỗi đã mở 🎉')}return}
   const sc=exScore(e);toast(sc===e.qs.length?`Bài ${e.n}: đúng hết ${sc}/${e.qs.length}! 🎉`:`Bài ${e.n}: đúng ${sc}/${e.qs.length}. Xem gợi ý ở câu đỏ rồi sửa nhé.`)};
  const r=el.querySelector('[data-redo]');if(r)r.onclick=()=>{delete S.ex[e.n];save();rerender(e)};
  el.querySelectorAll('details.sc[aria-disabled]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){d.open=false;toast('Script mở sau khi em kiểm tra 2 lần')}}));
  bindPlayer(el,e);
 }
 function confirmMiss(el,miss){if(el.dataset.warned)return true;el.dataset.warned=1;toast(`Còn ${miss} câu chưa làm. Bấm Kiểm tra lần nữa nếu muốn chấm luôn.`);return false}
-function rerender(e){const old=$('bai-'+e.n);old.querySelectorAll('audio').forEach(a=>{a._run=false;a.pause()});const t=document.createElement('div');t.innerHTML=exHTML(e);old.replaceWith(t.firstElementChild);bindEx(e);renderRes();prog()}
+function rerender(e){const old=$('bai-'+e.n),i=D.EX.indexOf(e),op=exOpen(i);old.querySelectorAll('audio').forEach(a=>{a._run=false;a.pause()});const t=document.createElement('div');t.innerHTML=op?exHTML(e):lockedEx(e,i);old.replaceWith(t.firstElementChild);if(op)bindEx(e);renderRes();prog()}
 
 /* ---------- decoding ---------- */
 function wrongList(){const out=[];D.EX.forEach(e=>{if(!nChk(e.n)||!e.audio)return;const a=S.ex[e.n]||{};e.qs.forEach((q,k)=>{if(!isRight(q,a[k]))out.push({id:e.n+'-'+k,e,q,k,a:a[k]})})});return out}
 const ansTxt=(q,a)=>a==null||a===''?'(bỏ trống)':q.t==='mc'?q.o[a]:a;
 function renderRes(){
+ if(!decOpen()){$('res').innerHTML=lockHTML('','Bảng giải mã lỗi nghe',`Đạt ít nhất ${need(lastEx().qs.length)}/${lastEx().qs.length} câu ở Bài ${lastEx().n} (Exam practice) để mở phần này.`);return}
  const w=wrongList();
  $('res').innerHTML=`<div class="ch"><div class="no">🔍</div><div><h3>Bảng giải mã lỗi nghe</h3><p class="en">Các câu còn sai ở Bài ${D.EX.filter(e=>e.audio).map(e=>e.n).join(', ')} tự hiện ở đây</p></div></div>
  ${w.length?`<table class="stack" style="margin-top:12px"><thead><tr><th>Câu sai</th><th>Em đã chọn</th><th>Từ em nghe nhầm / chọn nhầm</th><th>Bẫy (distractor) / chỗ nối âm trong script</th></tr></thead><tbody>${w.map(x=>`<tr><td data-l="Câu sai">Bài ${x.e.n} câu ${x.k+1}</td><td data-l="Em đã chọn">${esc(ansTxt(x.q,x.a))}</td><td data-l="Em nghe nhầm"><textarea data-d="${x.id}-a" aria-label="Từ em nghe nhầm">${esc((S.dec[x.id]||{}).a||'')}</textarea></td><td data-l="Bẫy trong script"><textarea data-d="${x.id}-b" aria-label="Bẫy trong script">${esc((S.dec[x.id]||{}).b||'')}</textarea></td></tr>`).join('')}</tbody></table>`:'<p class="prog" style="margin-top:12px">Chưa có câu sai ở các bài nghe (hoặc em chưa kiểm tra bài nào). Tuyệt vời nếu em đã đúng hết!</p>'}
  <details class="tip" open><summary>💡 Nhớ lại bài trên lớp</summary><p>Bẫy thường gặp là người nói nhắc đến một hướng rồi đổi ý: “You can also go straight on here… <b>but</b> I usually…”, “<b>Instead of</b> turning left here, turn right…”. Hãy chú ý các từ <b>but, instead of, actually</b>.</p></details>`;
- $('res').querySelectorAll('textarea[data-d]').forEach(t=>t.oninput=()=>{const [n,k,f]=t.dataset.d.split('-');const id=n+'-'+k;(S.dec[id]=S.dec[id]||{})[f]=t.value;save()});
+ $('res').querySelectorAll('textarea[data-d]').forEach(t=>t.oninput=()=>{const [n,k,f]=t.dataset.d.split('-');const id=n+'-'+k;const was=decDone();(S.dec[id]=S.dec[id]||{})[f]=t.value;save();if(was!==decDone()){renderTr();prog()}});
+ const m=document.createElement('p');m.className='prog';m.style.marginTop='10px';m.textContent=w.length?'Điền đủ 2 ô ở mọi dòng để mở Phần 4 (Ngày +2).':'Không có câu sai nên Phần 4 (Ngày +2) đã mở.';$('res').appendChild(m);
 }
 
 /* ---------- Day +2: translation ---------- */
 const trOk=(i)=>{const v=String(S.tr[i]||'').toLowerCase().replace(/[’']/g,"'");return D.TR5[i].req.map(r=>r[0].some(x=>new RegExp(x).test(v)))};
 function renderTr(){
+ if(!decDone()){$('tr5').innerHTML=lockHTML('','1 · Ôn truy xuất từ vựng (dịch 5 câu)','Điền đủ bảng Giải mã lỗi nghe ở Phần 3 để mở phần này.');renderSh();return}
  const c=S.trc;
  $('tr5').innerHTML=`<div class="ch"><div class="no">✍️</div><div><h3>1 · Ôn truy xuất từ vựng (5–10 phút)</h3><p class="en">Dịch 5 câu sau sang tiếng Anh, dùng các cụm từ đã học. KHÔNG nhìn lại vở.</p></div></div>
  ${D.TR5.map((t,i)=>{const r=c?trOk(i):[],ok=c&&r.every(Boolean),miss=c?D.TR5[i].req.filter((x,j)=>!r[j]).map(x=>x[1]):[];
@@ -374,38 +389,34 @@ function renderTr(){
  <div class="acts"><button class="btn" id="trchk">${c?'Kiểm tra lại':'Kiểm tra'}</button>${c?`<span class="score">Đúng ${trScore()}/5</span>`:''}</div>
  <p class="ai">Trang chỉ kiểm tra em đã dùng đúng các cụm từ chính. Thầy sẽ xem lại ngữ pháp trên file PDF.</p>`;
  $('tr5').querySelectorAll('textarea').forEach(t=>t.oninput=()=>{S.tr[t.dataset.i]=t.value;save()});
- $('trchk').onclick=()=>{S.trc=(S.trc||0)+1;if(S.trf==null)S.trf=trScore();save();renderTr();prog();toast(`Dịch câu: đúng ${trScore()}/5`)};
+ $('trchk').onclick=()=>{const was=trPass();S.trc=(S.trc||0)+1;if(S.trf==null)S.trf=trScore();S.trb=Math.max(S.trb||0,trScore());save();renderTr();renderSh();prog();toast(!was&&trPass()?'Đạt 70%! Phần shadowing đã mở 🎉':`Dịch câu: đúng ${trScore()}/5`)};
 }
 const trScore=()=>D.TR5.reduce((s,t,i)=>s+(trOk(i).every(Boolean)?1:0),0);
 
 /* ---------- Day +2: shadowing ---------- */
-const ROUNDS=['Vòng 1: Nghe + nhìn script, gạch chân chỗ nối âm (turn_left, at_the, past_the…) và từ được nhấn mạnh.','Vòng 2: Bật audio, đọc đuổi theo, nhìn script, cố khớp tốc độ băng.','Vòng 3: Đọc đuổi lần nữa, nhìn script.','Vòng 4: Đọc đuổi KHÔNG nhìn script (hoặc chỉ liếc).','Vòng 5: Đọc đuổi không nhìn script và ghi âm lại để tự nghe.'];
+/* ---------- Day +2: shadowing (embedded 6-step page, Track 50) ---------- */
+const SHKEY='sh50v15';
+const shState=()=>{try{return JSON.parse(localStorage.getItem(SHKEY))||{}}catch(e){return{}}};
+const shDone=()=>Object.keys(shState().done||{}).length;
+const shNote=()=>{const st=shState().st||{};let n='';Object.values(st).forEach(v=>{if(v&&v.note)n=v.note});return n};
 function renderSh(){
- const sh=S.sh;
- $('shadow').innerHTML=`<div class="ch"><div class="no">🗣️</div><div><h3>2 · Luyện độ trôi chảy: Shadowing (10–15 phút)</h3><p class="en">Chọn 1 đoạn 30–45 giây trong Track 49 hoặc 50 (tin nhắn của Melissa), nghe và đọc đuổi theo băng 3–5 lần.</p></div></div>
- <details class="tip"><summary>💡 Gợi ý đoạn nên chọn</summary><p>Đoạn có chứa các câu được <mark style="background:var(--lime);color:#2a2410">tô vàng</mark> trong script bên dưới.</p></details>
- ${D.SH.map(t=>`<div class="sh" id="sh-${t.id}"><h3 style="font-size:18px;margin:18px 0 0">${esc(t.title)}</h3>${player({n:'sh'+t.id,src:t.src,title:t.title})}<details class="sc"><summary>📄 Script Track ${t.id}</summary><div class="script">${hl(t.script)}</div></details></div>`).join('')}
- <div class="sh"><p style="margin:16px 0 4px;font-weight:700">Em chọn track: <label><input type="radio" name="shtr" value="49" ${sh.tr==='49'?'checked':''}> Track 49</label> <label><input type="radio" name="shtr" value="50" ${sh.tr==='50'?'checked':''}> Track 50</label></p>
- <ul class="rounds">${ROUNDS.map((r,i)=>`<li><label><input type="checkbox" data-r="${i}" ${sh['r'+i]?'checked':''}><span>${esc(r)}</span></label></li>`).join('')}</ul>
- <label for="shpart" style="font-weight:600">Đoạn em chọn (chép câu đầu tiên):</label><input type="text" id="shpart" value="${esc(sh.part||'')}">
- <label for="shhard" style="font-weight:600;display:block;margin-top:10px">Câu / chỗ em thấy khó nhất:</label><textarea id="shhard">${esc(sh.hard||'')}</textarea></div>`;
- D.SH.forEach(t=>bindPlayer($('sh-'+t.id),{n:'sh'+t.id}));
- const m=$('shadow');
- m.querySelectorAll('input[name=shtr]').forEach(r=>r.onchange=()=>{sh.tr=r.value;save();prog()});
- m.querySelectorAll('input[data-r]').forEach(c=>c.onchange=()=>{sh['r'+c.dataset.r]=c.checked;save();prog()});
- $('shpart').oninput=()=>{sh.part=$('shpart').value;save()};$('shhard').oninput=()=>{sh.hard=$('shhard').value;save()};
+ const el=$('shadow');
+ if(!trPass()){el.innerHTML=lockHTML('🗣️','2 · Shadowing Track 50 (khoảng 15 phút)',`Đạt ít nhất ${TRMIN}/5 câu ở phần dịch để mở phần shadowing.`);return}
+ if(el.dataset.on)return;el.dataset.on=1;
+ el.innerHTML=`<div class="ch"><div class="no">🗣️</div><div><h3>2 · Luyện độ trôi chảy: Shadowing Track 50 (khoảng 15 phút)</h3><p class="en">Tin nhắn thứ hai của Melissa. Làm lần lượt 6 bước: nghe hiểu → làm quen âm → luyện từng cụm, từng câu → đọc đuổi → không nhìn chữ → ghi âm và đối chiếu. Bấm vào câu nào trong script thì audio đọc đúng câu đó.</p></div></div>
+ <iframe id="shf" src="u6-postclass-listening/shadowing-track50.html" title="Shadowing Track 50" style="width:100%;height:min(88vh,860px);border:1px solid var(--line);border-radius:16px;margin-top:14px;background:#fff"></iframe>
+ <p class="prog" id="shst" style="margin-top:8px"></p>`;
+ const up=()=>{const d=shDone();const t=$('shst');if(t)t.textContent=`Tiến độ shadowing: ${d}/6 bước`;prog()};up();setInterval(up,3000);
 }
-const HL=['turn left at the traffic lights and then take a sharp right onto Main Street. You can also go straight on here, past the surgery, but I usually drive down Main Street.','turn right onto Maple Avenue, and go up to the lights. Instead of turning left here, turn right, with the park on your left.','Drive along New Road until you reach the bridge. Sarah\'s house is the second house after the bridge. That\'s on the right; there are shops on the left.'];
-const hl=h=>{HL.forEach(x=>{const e=esc(x);h=h.split(e).join('<mark>'+e+'</mark>')});return h};
-const shRounds=()=>ROUNDS.filter((r,i)=>S.sh['r'+i]).length;
+const shRounds=()=>shDone();
 
 /* ---------- progress ---------- */
 function prog(){
- const n=D.EX.filter(e=>nChk(e.n)).length,qd=quizDone()&&S.qi>=D.Q.length,d2=(S.trc?1:0)+(shRounds()>=3?1:0);
+ const n=D.EX.filter(e=>nChk(e.n)).length,qd=quizDone()&&S.qi>=D.Q.length,d2=(trPass()?1:0)+(shDone()>=6?1:0);
  $('pbar').style.width=((qd?1:0)+n+d2)/(3+D.EX.length)*100+'%';
  $('r1').classList.toggle('done',qd);$('r2').classList.toggle('done',n===D.EX.length);$('r2').classList.toggle('lock',!qd);
  $('r4').classList.toggle('done',d2===2);$('r5').classList.toggle('done',!!S.link);
- const items=[[!!(S.nm||'').trim(),'Đã nhập họ tên (đầu trang)'],[qd,'Xong trắc nghiệm từ vựng'],[n===D.EX.length,`Đã kiểm tra cả ${D.EX.length} bài (${n}/${D.EX.length})`],[!!S.trc,'Đã kiểm tra phần dịch 5 câu'],[shRounds()>=3,`Shadowing ít nhất 3 vòng (${shRounds()}/5)`]];
+ const items=[[!!(S.nm||'').trim(),'Đã nhập họ tên (đầu trang)'],[qd,'Xong trắc nghiệm từ vựng'],[D.EX.every(passEx),`Đạt 70% cả ${D.EX.length} bài (${D.EX.filter(passEx).length}/${D.EX.length})`],[decDone(),'Điền đủ bảng giải mã lỗi'],[trPass(),`Dịch 5 câu đạt ${TRMIN}/5`],[shDone()>=6,`Shadowing đủ 6 bước (${shDone()}/6)`]];
  $('cklist').innerHTML=items.map(x=>`<li class="${x[0]?'ok':''}">${esc(x[1])}</li>`).join('');
  return items;
 }
@@ -429,9 +440,9 @@ function buildReport(){
  const w=wrongList();
  h+=`<h4>Giải mã lỗi nghe</h4>`+(w.length?`<table><tr><th>Câu sai</th><th>Em đã chọn</th><th>Từ nghe nhầm</th><th>Bẫy / nối âm trong script</th></tr>${w.map(x=>{const d=S.dec[x.id]||{};return `<tr><td>Bài ${x.e.n} câu ${x.k+1}</td><td>${esc(ansTxt(x.q,x.a))}</td><td>${esc(d.a||'')}</td><td>${esc(d.b||'')}</td></tr>`}).join('')}</table>`:'<p>Không còn câu sai.</p>');
  h+=`<h4>Ngày +2 · Dịch 5 câu</h4><table>${D.TR5.map((t,i)=>`<tr><td style="width:40%">${i+1}. ${esc(t.vi)}</td><td>${esc(S.tr[i]||'')}</td><td style="width:30px">${S.trc?yn(trOk(i).every(Boolean)):''}</td></tr>`).join('')}</table>`;
- h+=`<h4>Ngày +2 · Shadowing</h4><p>Track: ${S.sh.tr?('Track '+S.sh.tr):'(chưa chọn)'} · Số vòng đã làm: <b>${shRounds()}/5</b></p><p>Đoạn chọn: ${esc(S.sh.part||'')}</p><p>Chỗ khó nhất: ${esc(S.sh.hard||'')}</p>`;
+ h+=`<h4>Ngày +2 · Shadowing Track 50</h4><p>Số bước đã hoàn thành: <b>${shDone()}/6</b></p><p><b>Ghi chú chỗ cần sửa (bước 6):</b><br>${esc(shNote()).replace(/\n/g,'<br>')}</p>`;
  $('report').innerHTML=h;
- return `Tu vung ${qd?quizScore():'-'}/${D.Q.length}; ${D.EX.length} bai: lan dau ${f1}/${max}, cuoi ${tot}/${max}; Exam ${S.first[EXN]!=null?S.first[EXN]:'-'}/10 (nghe ${S.plays[EXN]||0} lan); Dich ${S.trc?trScore():'-'}/5; Shadowing ${shRounds()}/5 vong`;
+ return `Tu vung ${qd?quizScore():'-'}/${D.Q.length}; ${D.EX.length} bai: lan dau ${f1}/${max}, cuoi ${tot}/${max}; Exam ${S.first[EXN]!=null?S.first[EXN]:'-'}/10 (nghe ${S.plays[EXN]||0} lan); Dich ${S.trc?trScore():'-'}/5; Shadowing ${shDone()}/6 buoc`;
 }
 let busy=false;
 $('send').onclick=function(){
