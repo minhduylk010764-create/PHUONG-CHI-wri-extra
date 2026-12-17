@@ -170,8 +170,8 @@ function renderSent(){
 }
 function renderSubmit(){
  const names=D.words.length;
- $('panel').innerHTML=`<div class="card"><h2>Nộp bài</h2><p>Bấm Nộp bài để tạo file PDF và đưa lên Drive của thầy. Sau đó copy link hiện ra và dán vào tab <b>Daily Practice</b> trong sheet, ở dòng của ${esc(D.title.split('·')[0].trim())}.</p><div class="remind">Bấm Nộp bài xong, hãy copy link PDF rồi dán vào tab Daily Practice trên sheet.</div><button class="btn or" id="send">Nộp bài</button><div class="msg" id="msg"></div>
- <div id="linkbox"><div class="remind" style="margin-top:0">Copy link PDF bên dưới rồi dán vào tab Daily Practice trên sheet, ở dòng của ngày hôm nay. Chưa dán thì thầy chưa tính là đã nộp.</div><b>Link bài làm:</b><input type="text" id="pdflink" readonly onclick="this.select()"><p><a id="open" target="_blank" rel="noopener">Mở file PDF</a></p></div></div>`;
+ $('panel').innerHTML=`<div class="card"><h2>Nộp bài</h2><p>Bấm Nộp bài để tạo file PDF và đưa lên Drive của thầy. Sau đó copy link hiện ra và dán vào tab <b>Daily Practice</b> trong sheet, ở dòng của ${esc(D.title.split('·')[0].trim())}.</p><div class="remind">Bấm Nộp bài, copy link rồi dán vào sheet bài tập, đúng dòng bài tập của em.</div><button class="btn or" id="send">Nộp bài</button><div class="msg" id="msg"></div>
+ <div id="linkbox"><div class="remind" style="margin-top:0">Bấm Nộp bài, copy link rồi dán vào sheet bài tập, đúng dòng bài tập của em.</div><b>Link bài làm:</b><input type="text" id="pdflink" readonly onclick="this.select()"><p><a id="open" target="_blank" rel="noopener">Mở file PDF</a></p></div></div>`;
  $('send').onclick=submit;showLink();
 }
 function showLink(){if(!S.link||!$('linkbox'))return;$('linkbox').classList.add('show');$('pdflink').value=S.link;$('open').href=S.link}
