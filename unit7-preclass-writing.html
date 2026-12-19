@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHIẾU CHUẨN BỊ BÀI — UNIT 7: FAME AND THE MEDIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--navy:#08397A;--gold:#FFBD59;--ink:#0F172A;--line:#CBD5E1;--bg:#F1F5F9;--red:#DC2626;--green:#16A34A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans Pro',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 120px}
+.preview-bar{background:var(--red);color:#fff;text-align:center;font-weight:700;padding:8px;letter-spacing:.06em}
+header{background:var(--navy);color:#fff;padding:26px 24px;border-radius:0 0 14px 14px}
+header h1{margin:0 0 4px;font-size:25px;line-height:1.25}
+header .sub{opacity:.9;font-size:15px}
+.goal{border-left:5px solid var(--gold);background:#fff;padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.goal b{color:var(--navy)}
+.idbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.idbox label{font-weight:600;color:var(--navy)}
+.idbox input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;min-width:230px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 0}
+.tabs button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:#64748B;padding:8px 13px;border-radius:9px 9px 0 0;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button.done{border-color:var(--green);color:var(--green)}
+.tabs button.on.done{background:var(--green);color:#fff}
+.tabs button[disabled]{opacity:.45;cursor:not-allowed}
+.panel{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:22px}
+.panel h2{margin:0 0 4px;font-size:21px;color:var(--navy)}
+.mins{color:#64748B;font-size:14px;margin-bottom:12px}
+.tag-new{background:var(--gold);color:#4A3200;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.intro{margin:0 0 14px}
+.note{background:#FFF8E7;border:1px dashed var(--gold);border-radius:9px;padding:11px 14px;margin:14px 0;font-size:15px}
+.passage{background:#F8FAFC;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:0 9px 9px 0;padding:14px 16px;margin:14px 0}
+.passage .pt{font-weight:700;color:var(--navy);font-size:14px;letter-spacing:.04em;margin-bottom:6px}
+.passage p{margin:0 0 10px}.passage p:last-child{margin:0}
+.wordbox{background:#fff;border:2px solid var(--navy);border-radius:9px;padding:12px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+.wordbox span{background:#EEF2F7;border-radius:6px;padding:4px 10px;font-size:15px}
+.item{border-top:1px solid #E2E8F0;padding:13px 0}
+.item:first-child{border-top:0}
+.q{margin-bottom:7px}
+.q .n{display:inline-block;min-width:26px;font-weight:700;color:var(--navy)}
+input.ans,select.ans{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;min-width:260px;background:#fff}
+textarea.ans{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#fff}
+.ans.wrong{border:2px solid var(--red);background:#FEF2F2}
+.ans.ok{border:2px solid var(--green);background:#F0FDF4}
+.radios label{display:block;padding:4px 0;cursor:pointer}
+.hint{font-size:14px;color:#92400E;background:#FFFBEB;border-radius:6px;padding:6px 10px;margin-top:6px;display:none}
+.hint.show{display:block}
+.wc{font-size:13px;color:#64748B;margin-top:4px}
+.actions{margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.main{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;padding:11px 20px;border-radius:9px;cursor:pointer}
+button.ghost{font:inherit;font-weight:600;background:#fff;color:var(--navy);border:1px solid var(--navy);padding:10px 16px;border-radius:9px;cursor:pointer}
+.result{margin-top:14px;padding:12px 15px;border-radius:9px;font-weight:600;display:none}
+.result.show{display:block}
+.result.bad{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+.result.good{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+.submit-zone{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:20px;margin-top:26px}
+.submit-zone h3{margin:0 0 8px;color:var(--navy)}
+.remind{background:#FEF2F2;border:2px solid var(--red);color:#991B1B;border-radius:9px;padding:12px 14px;font-weight:700;margin:12px 0}
+.linkbox{display:none;margin-top:14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:9px;padding:14px}
+.linkbox.show{display:block}
+.linkbox input{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;margin:8px 0}
+.saver{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:#475569;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:60}
+.saver button{font:inherit;font-size:13px;border:0;background:none;color:var(--red);cursor:pointer;text-decoration:underline;padding:0 0 0 8px}
+.hl1{background:#FEF08A}.hl2{background:#BBF7D0}.hl3{background:#BFDBFE}
+#hlmenu{position:fixed;display:none;z-index:90;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:6px}
+#hlmenu button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;cursor:pointer;border-radius:6px}
+#hlmenu button:hover{background:#F1F5F9}
+#hlmenu .sw{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+.locked-msg{color:#64748B;font-style:italic}
+.saveinfo{background:#ECFDF5;border:2px solid #16A34A;border-radius:10px;padding:13px 16px;margin:16px 0;color:#14532D}
+.saveinfo b{color:#166534}
+.split{display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:start}
+.split .left{position:sticky;top:10px;background:#F8FAFC;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:0 10px 10px 0;padding:14px 16px;max-height:84vh;overflow:auto}
+.split .left .prompt{font-size:15px}
+.split .left .note{font-size:14px;padding:10px 12px}
+.split .right textarea.ans{min-height:70vh;line-height:1.8}
+.split h4{margin:14px 0 6px;color:var(--navy);font-size:16px}
+@media(max-width:860px){.split{grid-template-columns:1fr}.split .left{position:static;max-height:none}.split .right textarea.ans{min-height:50vh}}
+@media(max-width:640px){header h1{font-size:21px}.panel{padding:16px}input.ans,select.ans{min-width:100%}}
+</style></head><body>
+
+<div class="wrap">
+<header>
+  <h1>PHIẾU CHUẨN BỊ BÀI — UNIT 7: FAME AND THE MEDIA</h1>
+  <div class="sub">WRITING · Mindset for IELTS 1 · Làm trước buổi học · 60–65 phút</div>
+</header>
+<div class="goal"><b>Mục tiêu:</b> Biết viết đoạn thân bài có ý chính + dẫn chứng (point + evidence), tránh lặp từ bằng từ đồng nghĩa và đại từ, đọc hiểu bài luận mẫu dạng "To what extent do you agree or disagree?".</div>
+<div class="saveinfo"><b>Bài của em được tự động lưu trên máy này.</b> Em có thể đóng trang giữa chừng, lúc nào mở lại đúng đường link này trên cùng máy tính thì mọi câu đã làm và bài đang viết dở vẫn còn nguyên. Góc dưới bên phải màn hình luôn hiện giờ lưu gần nhất. Chỉ khi bấm <i>Làm lại từ đầu</i> thì bài mới bị xoá.<br>Trang có ghi lại <b>giờ nộp</b> và <b>thời gian em ngồi làm bài</b> để gửi kèm cho thầy.</div>
+<div class="idbox">
+  <label for="sname">Họ tên học viên</label><input id="sname" placeholder="Ví dụ: Phương Chi">
+  <span style="color:#64748B;font-size:14px">Điền tên trước khi làm bài — tên này sẽ hiện trên file nộp.</span>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="submit-zone">
+  <h3>Nộp bài</h3>
+  <div>Bấm <b>Nộp bài</b> khi đã làm xong tất cả các phần. Trang sẽ tạo file PDF bài làm của em và gửi lên Drive của thầy.</div>
+  <div class="remind" id="remind1"></div>
+  <button class="main" id="btnSubmit">Nộp bài</button>
+  <span id="subStatus" style="margin-left:10px;color:#64748B"></span>
+  <div class="linkbox" id="linkbox">
+    <b>Đã nộp xong. Link bài làm của em:</b>
+    <input id="driveLink" readonly onclick="this.select()">
+    <button class="ghost" id="btnCopy">Copy link</button>
+    <div class="remind" id="remind2"></div>
+  </div>
+</div>
+</div>
+
+<div class="saver">Đã tự động lưu lúc <span id="savedAt">--:--</span> · đã làm <span id="elapsed">0 phút</span><button id="btnReset">Làm lại từ đầu</button></div>
+<div id="hlmenu">
+  <button data-c="hl1"><span class="sw" style="background:#FEF08A"></span>Tô vàng</button>
+  <button data-c="hl2"><span class="sw" style="background:#BBF7D0"></span>Tô xanh lá</button>
+  <button data-c="hl3"><span class="sw" style="background:#BFDBFE"></span>Tô xanh dương</button>
+  <button data-c="none"><span class="sw" style="background:#fff;border:1px solid #CBD5E1"></span>Xoá tô màu</button>
+</div>
+
+<script>
+const PREVIEW = false;
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec";
+const DATA = {"lesson": "Unit 7 Writing — Pre-class (Mindset 1)", "kind": "Pre-class", "tasks": [{"id": "voc", "label": "Từ vựng", "title": "PHẦN 1 — Nạp từ vựng chủ đề", "minutes": 15, "kind": "vocab", "intro": "Bước 1: đọc bảng. Bước 2: tra từng từ trên Cambridge Dictionary, đọc to mỗi từ 3 lần. Bước 3: đọc to câu ví dụ, rồi tick vào ô.", "note": "Mẹo tránh lặp từ: famous → well-known / fame / someone that everyone knows · advantages → benefits / good points / positive aspects · disadvantages → drawbacks / negative aspects / problems.", "vocab": [["celebrity", "n", "/səˈlebrəti/", "người nổi tiếng", "Many celebrities have got into trouble with reporters."], ["paparazzi", "n (pl)", "/ˌpæpəˈrætsi/", "thợ săn ảnh người nổi tiếng", "Even your children may have paparazzi following them."], ["wealthy", "adj", "/ˈwelθi/", "giàu có", "If you are famous, you might also be wealthy."], ["have fans", "v. phrase", "/hæv fænz/", "có người hâm mộ", "Another advantage is that you have fans."], ["private life", "n. phrase", "/ˈpraɪvət laɪf/", "đời tư", "The main disadvantage is that you do not have a private life."], ["drawback", "n", "/ˈdrɔːbæk/", "nhược điểm, bất lợi", "The second drawback of being well-known is that people say bad things about you."], ["benefit / positive aspect", "n", "/ˈbenɪfɪt/ /ˈpɒzətɪv ˈæspekt/", "lợi ích / mặt tích cực", "Another benefit is that you have fans."], ["help good causes", "v. phrase", "/help ɡʊd ˈkɔːzɪz/", "giúp các hoạt động từ thiện", "You can use your fame and money to help good causes."], ["make a real difference", "v. phrase", "/meɪk ə rɪəl ˈdɪfrəns/", "tạo ra thay đổi thực sự", "In this way, you can make a real difference in the world."], ["be badly affected by", "v. phrase", "/ˈbædli əˈfektɪd baɪ/", "bị ảnh hưởng nặng nề bởi", "Some actors are badly affected by the pressure."], ["specific example", "n. phrase", "/spəˈsɪfɪk ɪɡˈzɑːmpl/", "ví dụ cụ thể", "Give specific examples to support your points."], ["I strongly agree / I tend to disagree", "phrase", "/ˈstrɒŋli əˈɡriː/", "hoàn toàn đồng ý / hơi không đồng ý", "I tend to agree that photos of children should be banned."]]}, {"id": "t01", "label": "Bài 01", "title": "Bài 01 — Lead-in: phân loại từ", "minutes": 5, "kind": "items", "intro": "Put the words into the correct column. Chọn nhóm đúng cho mỗi từ.", "items": [{"type": "select", "q": "celebrity", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "blogger", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "famous", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "adj"}, {"type": "select", "q": "fan", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "paparazzi", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "media", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "things"}, {"type": "select", "q": "newspaper", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "things"}, {"type": "select", "q": "model", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "fortune", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "things"}, {"type": "select", "q": "star", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "photographer", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "popular", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "adj"}, {"type": "select", "q": "reporter", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "people"}, {"type": "select", "q": "talented", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "adj"}, {"type": "select", "q": "wealthy", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "adj"}, {"type": "select", "q": "website", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "things"}, {"type": "select", "q": "well-known", "options": [["things", "Noun (thing)"], ["people", "Noun (person)"], ["adj", "Adjective"]], "answer": "adj"}]}, {"id": "t0203", "label": "Bài 02–03", "title": "Bài 02 & 03 — Đọc đoạn 2: Point + Evidence", "minutes": 8, "kind": "items", "intro": "Essay title: <i>Does being famous have more advantages or more disadvantages?</i> Đọc ĐOẠN 2 của bài luận (đoạn ngay sau mở bài) rồi làm 2 bài.", "passage": "There are many advantages of being famous. If you are famous, you might also be wealthy. You can buy a big house and an expensive car. Another advantage is that you have fans. They take photographs of you and send you letters. One more advantage is if you are famous you don't have to wait in queues. You can go to the front. The last advantage of being famous is you can use your fame and money to help good causes. If you give money to charity, others will do so too. In this way, you can make a real difference in the world.", "passage_title": "ĐOẠN 2 của bài luận", "items": [{"type": "free", "q": "Bài 02. What are the GOOD things about this paragraph? (viết tiếng Việt cũng được)", "minWords": 10}, {"type": "free", "q": "Bài 02. What are the BAD things about this paragraph?", "minWords": 10}, {"type": "fill", "q": "Bài 03 · Point 2 (ý chính)", "answers": ["fans"], "hint": "Nhìn câu bắt đầu bằng 'Another advantage is…'"}, {"type": "fill", "q": "Bài 03 · Evidence 2 (dẫn chứng)", "answers": ["photograph", "letters"], "hint": "Hai việc mà fans làm."}, {"type": "fill", "q": "Bài 03 · Point 3", "answers": ["queue", "wait"], "hint": "Câu bắt đầu bằng 'One more advantage…'"}, {"type": "fill", "q": "Bài 03 · Evidence 3", "answers": ["front"], "hint": "Bạn có thể đi tới đâu?"}, {"type": "fill", "q": "Bài 03 · Point 4", "answers": ["good causes", "charity", "help"], "hint": "Câu bắt đầu bằng 'The last advantage…'"}, {"type": "fill", "q": "Bài 03 · Evidence 4", "answers": ["charity", "others will do", "difference"], "hint": "Điều gì xảy ra nếu bạn cho tiền từ thiện?"}]}, {"id": "t04", "label": "Bài 04 · mới", "title": "Bài 04 — Viết lại đoạn 2, tránh lặp từ", "minutes": 7, "kind": "items", "new": true, "intro": "Chép lại ĐOẠN 2 nhưng KHÔNG dùng đi dùng lại <i>famous</i> và <i>advantages</i>. Hãy dùng các từ thay thế dưới đây. Giữ nguyên các ý, chỉ đổi từ.", "passage": "There are many advantages of being famous. If you are famous, you might also be wealthy. You can buy a big house and an expensive car. Another advantage is that you have fans. They take photographs of you and send you letters. One more advantage is if you are famous you don't have to wait in queues. You can go to the front. The last advantage of being famous is you can use your fame and money to help good causes. If you give money to charity, others will do so too. In this way, you can make a real difference in the world.", "passage_title": "ĐOẠN 2 (bản gốc để chép lại)", "note": "famous → (have) fame · well-known · someone that everyone knows<br>advantages → benefits · good points · positive aspects", "items": [{"type": "free", "q": "Viết lại cả đoạn (khoảng 90–110 từ).", "minWords": 70, "rows": 10}]}, {"id": "t05", "label": "Bài 05", "title": "Bài 05 — Đoạn 3: tránh lặp từ & tìm point/evidence", "minutes": 7, "kind": "items", "intro": "Đọc đoạn tiếp theo của bài luận rồi trả lời.", "passage": "There are also disadvantages of being famous. The main one is that you do not have a private life. Reporters follow you everywhere. Even if you are tired or sick, they take photographs of you. The second drawback of being well-known is that people say bad things about you. They even tell lies about you. The third negative aspect of fame is your family may also suffer. Even your children may have paparazzi following them. A final problem is that it can be very stressful. Some actors or singers are badly affected by the pressure.", "passage_title": "ĐOẠN 3 của bài luận", "items": [{"type": "free", "q": "1. How does the student avoid repeating the words <i>disadvantages</i> and <i>famous</i>? (liệt kê các từ thay thế em tìm được)", "minWords": 6}, {"type": "fill", "q": "2. Main point ①", "answers": ["private life"]}, {"type": "fill", "q": "2. Main point ②", "answers": ["bad things", "lies"]}, {"type": "fill", "q": "2. Main point ③", "answers": ["family"]}, {"type": "fill", "q": "2. Main point ④", "answers": ["stress"]}, {"type": "fill", "q": "3. Evidence cho ①", "answers": ["follow", "photograph"]}, {"type": "fill", "q": "3. Evidence cho ②", "answers": ["lies"]}, {"type": "fill", "q": "3. Evidence cho ③", "answers": ["paparazzi", "children"]}, {"type": "fill", "q": "3. Evidence cho ④", "answers": ["pressure", "actors", "singers"]}]}, {"id": "t06", "label": "Bài 06 · mới", "title": "Bài 06 — Đặt câu dẫn chứng vào đúng chỗ", "minutes": 4, "kind": "items", "new": true, "intro": "Trong đoạn 3 dưới đây có 4 vị trí ①②③④. Mỗi câu bên dưới là một dẫn chứng cụ thể. Chọn vị trí phù hợp nhất cho từng câu (có câu không dùng tới vị trí nào thì chọn <i>không dùng</i>).", "passage": "There are also disadvantages of being famous. The main one is that you do not have a private life. Reporters follow you everywhere. Even if you are tired or sick, they take photographs of you. <b>&#9312;</b> The second drawback of being well-known is that people say bad things about you. They even tell lies about you. <b>&#9313;</b> The third negative aspect of fame is your family may also suffer. Even your children may have paparazzi following them. <b>&#9314;</b> A final problem is that it can be very stressful. Some actors or singers are badly affected by the pressure. <b>&#9315;</b>", "passage_title": "ĐOẠN 3 (đã đánh dấu 4 vị trí)", "note": "Mẹo: dẫn chứng phải chứng minh đúng ý ngay TRƯỚC nó.", "items": [{"type": "select", "q": "1. Even people like Bill Gates, who gives most of his money to charity, are criticised!", "options": [["1", "Vị trí ①"], ["2", "Vị trí ②"], ["3", "Vị trí ③"], ["4", "Vị trí ④"], ["x", "Không dùng"]], "answer": "1", "hint": "Câu này nói về việc người ta chê bai người nổi tiếng."}, {"type": "select", "q": "2. Many famous people have become ill due to overwork and always being in public view.", "options": [["1", "Vị trí ①"], ["2", "Vị trí ②"], ["3", "Vị trí ③"], ["4", "Vị trí ④"], ["x", "Không dùng"]], "answer": "4", "hint": "Câu này nói về áp lực, căng thẳng."}, {"type": "select", "q": "3. For example, everyone has seen pictures of Harper, the young daughter of David and Victoria Beckham.", "options": [["1", "Vị trí ①"], ["2", "Vị trí ②"], ["3", "Vị trí ③"], ["4", "Vị trí ④"], ["x", "Không dùng"]], "answer": "2", "hint": "Harper là con gái — câu này minh hoạ ý nào?"}]}, {"id": "t07", "label": "Bài 07 · mới", "title": "Bài 07 — Tự thêm dẫn chứng cụ thể", "minutes": 6, "kind": "items", "new": true, "intro": "Thêm dẫn chứng cụ thể cho mỗi ý dưới đây. Em được lấy ví dụ ở Việt Nam, hoặc chuyện của em / bạn em. Mỗi dẫn chứng viết 1–2 câu tiếng Anh.", "note": "Câu mẫu (band 5) cho ý 1: <i>For example, Son Tung M-TP earns a lot of money from concerts and advertisements, so he can buy expensive cars and a big house in Ho Chi Minh City.</i><br>Dẫn chứng phải chứng minh ĐÚNG ý đang nêu, không lạc sang ý khác.", "items": [{"type": "free", "q": "1. Famous people are often rich. → dẫn chứng của em:", "minWords": 12, "rows": 3}, {"type": "free", "q": "2. You might have a lot of fans. → dẫn chứng của em:", "minWords": 12, "rows": 3}, {"type": "free", "q": "3. You will be able to use your fame and money to help others. → dẫn chứng của em:", "minWords": 12, "rows": 3}]}, {"id": "t08", "label": "Bài 08", "title": "Bài 08 — Grammar focus: Pronouns", "minutes": 5, "kind": "items", "intro": "Dùng đại từ để tránh lặp từ. Viết lại CÂU THỨ HAI của mỗi cặp.", "note": "Ví dụ: <i>Lionel Messi is a famous footballer.</i> <s>Lionel Messi</s> <b>He</b> plays for Barcelona and Argentina.<br><i>I can think of many drawbacks.</i> The first <s>drawback</s> <b>one</b> is the cost.", "items": [{"type": "fill", "q": "1. Fan Bingbing is a popular actress in China. <s>Fan Bingbing</s> ____ starred in My Fair Princess.", "answers": ["she starred", "she "], "hint": "Đại từ chủ ngữ cho một người nữ."}, {"type": "fill", "q": "2. Benedict Cumberbatch is one of my heroes. I met <s>Benedict Cumberbatch</s> ____ when I was in London.", "answers": ["him"], "hint": "Đại từ tân ngữ."}, {"type": "fill", "q": "3. Our country has laws that protect people from paparazzi. Some countries' laws are not as strict as ____.", "answers": ["ours"], "hint": "Đại từ sở hữu, thay cho 'our laws'."}, {"type": "fill", "q": "4. There are some reasons for my opinion. The first ____ is it is difficult to be famous.", "answers": ["one"], "hint": "Thay cho 'reason for my opinion'."}]}, {"id": "t09", "label": "Bài 09", "title": "Bài 09 — Mức độ đồng ý", "minutes": 3, "kind": "items", "intro": "Essay title: <i>There should be strict laws banning people from taking photographs of people under 18 in order to protect young celebrities and the children of celebrities. To what extent do you agree or disagree?</i><br>Câu nào hợp với ý kiến của em nhất? (không có đáp án đúng/sai)", "note": "'To what extent do you agree or disagree?' nghĩa là 'Em đồng ý/không đồng ý MẠNH tới mức nào?'. Dùng I strongly agree, I tend to disagree…", "items": [{"type": "opinion", "q": "Chọn 1 ý kiến:", "options": [["a", "a. I strongly agree. Laws must be very strict to protect children."], ["b", "b. I tend to agree. It is probably not a good idea to allow photos of children."], ["c", "c. I tend to disagree. I think people are interested in seeing photos of famous children."], ["d", "d. I strongly disagree. People have the right to take pictures of whoever they want."]]}, {"type": "free", "q": "Vì sao em chọn như vậy? (2–3 câu)", "minWords": 10}]}, {"id": "t10", "label": "Bài 10", "title": "Bài 10 — Đọc bài luận mẫu", "minutes": 10, "kind": "items", "intro": "Đọc bài luận mẫu (cho đề ở Bài 09) rồi trả lời câu hỏi.", "model": ["All children have the right to a normal childhood. On the other hand, everyone is interested in child stars and the children of celebrities. Overall, I agree that it is more important to protect children, so we should not allow people to take photographs of people under 18.", "It is true that people are interested in seeing photos of famous children. They want to see if they look like their celebrity parents. The Beckham children, for example, are often in the newspapers. People think the Beckham boys should play football like their father. The little girl has to be perfectly dressed like her mother. In my opinion, this is not fair on the children. Another problem is that people believe they have the right to see pictures of famous children, particularly important ones like those of the British royal family. Prince William is working hard to make sure his children, Prince George and Princess Charlotte, can grow up with their privacy protected.", "People say that 'fame has a price'. They think that if photographers take pictures of well-known people, that is part of the price. I disagree with children 'paying for fame'. They didn't choose to be famous. They have the right to be badly dressed or have a bad day like everyone else. I once saw a website called 'Celebrities with ugly kids'. How will those children feel when they see that website one day?", "In conclusion, I understand that photos of famous children sell newspapers. However, I think such photos should be banned to protect the children."], "items": [{"type": "free", "q": "1. What is the writer's opinion?", "minWords": 8}, {"type": "fill", "q": "2. Specific support ① (gia đình nổi tiếng nào?)", "answers": ["beckham", "harper"]}, {"type": "fill", "q": "2. Specific support ② (hoàng gia Anh — ai?)", "answers": ["william", "george", "charlotte", "royal"]}, {"type": "fill", "q": "2. Specific support ③ (trang web nào?)", "answers": ["ugly", "website", "celebrities with"]}, {"type": "select", "q": "3. Does the writer consider the opposite opinion?", "options": [["yes", "Yes"], ["no", "No"]], "answer": "yes"}, {"type": "fill", "q": "3. Nếu có thì ở đoạn nào? (ghi số đoạn: 1/2/3/4)", "answers": ["2", "two"]}, {"type": "select", "q": "4. Which plan has the writer used?", "options": [["1", "Plan 1 — Opinion / Opposing argument + why I disagree ×2 / Restate opinion"], ["2", "Plan 2 — Opinion / My main arguments / Opposing arguments / Restate opinion"], ["3", "Plan 3 — General introduction (no opinion) / Arguments for / Arguments against / My opinion"]], "answer": "1", "hint": "Người viết nêu ý kiến ngay từ mở bài hay để cuối bài?"}, {"type": "free", "q": "Gạch chân trong bài mẫu (bấm chuột phải để tô màu): cụm nêu ý kiến, cụm đưa ví dụ, cụm mở đầu kết luận. Xong thì ghi lại các cụm em tìm được:", "minWords": 6}]}]};
+const SHEET_TAB = "NỘP BÀI";
+const REMIND = 'Bấm Nộp bài, copy link rồi dán vào tab ' + SHEET_TAB + ' trên sheet bài tập, đúng dòng bài tập của em.';
+document.getElementById('remind1').textContent = REMIND;
+document.getElementById('remind2').textContent = REMIND;
+
+const TEACHER_MODE = new URLSearchParams(location.search).has('data');
+const SKEY = 'u7w:' + location.pathname + (PREVIEW ? ':preview' : '');
+
+let state = { answers:{}, current:0, unlocked:[0], checks:{}, first:{}, name:'', hl:{},
+               startedAt:'', startedMs:0, activeSec:0 };
+
+/* ---------- build DOM ---------- */
+const tabsEl = document.getElementById('tabs'), panelsEl = document.getElementById('panels');
+const norm = s => String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?"()]/g,'').replace(/\s+/g,' ').trim();
+const words = s => (String(s||'').trim().match(/[^\s]+/g)||[]).length;
+
+DATA.tasks.forEach((t, ti) => {
+  const b = document.createElement('button');
+  b.textContent = t.label; b.dataset.i = ti;
+  b.onclick = () => show(ti);
+  tabsEl.appendChild(b);
+
+  const p = document.createElement('div');
+  p.className = 'panel'; p.id = 'panel' + ti; p.style.display = 'none';
+  let h = '<h2>' + t.title + (t.new ? '<span class="tag-new">BÀI MỚI</span>' : '') + '</h2>';
+  h += '<div class="mins">Thời gian gợi ý: ' + t.minutes + ' phút</div>';
+  if (t.intro && t.layout !== 'split') h += '<p class="intro">' + t.intro + '</p>';
+  if (t.passage) {
+    const body = t.passage_pre
+      ? t.passage.split('\n').map(x => '<p>' + x + '</p>').join('')
+      : '<p>' + t.passage + '</p>';
+    h += '<div class="passage"><div class="pt">' + (t.passage_title||'') + '</div>' + body + '</div>';
+  }
+  if (t.model) h += '<div class="passage"><div class="pt">MODEL ANSWER</div>' + t.model.map(x => '<p>' + x + '</p>').join('') + '</div>';
+  if (t.wordbox) h += '<div class="wordbox">' + t.wordbox.map(w => '<span>' + w + '</span>').join('') + '</div>';
+  if (t.note && t.layout !== 'split') h += '<div class="note">' + t.note + '</div>';
+
+  if (t.kind === 'vocab') {
+    h += '<table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>' +
+      ['','Từ / Cụm từ','Loại','IPA','Nghĩa','Ví dụ & collocation'].map(x =>
+        '<th style="background:#08397A;color:#fff;padding:7px;text-align:left">' + x + '</th>').join('') + '</tr></thead><tbody>';
+    t.vocab.forEach((v, i) => {
+      h += '<tr>' + '<td style="border:1px solid #CBD5E1;padding:6px;text-align:center">' +
+        '<input type="checkbox" class="ans" data-k="' + t.id + '_v' + i + '"></td>' +
+        v.map(c => '<td style="border:1px solid #CBD5E1;padding:6px">' + c + '</td>').join('') + '</tr>';
+    });
+    h += '</tbody></table>';
+  } else if (t.layout === 'split') {
+    const L = [], R = [];
+    t.items.forEach((it, i) => { (it.side === 'right' ? R : L).push([it, i]); });
+    const cell = (arr, side) => arr.map(([it, i]) => {
+      const k = t.id + '_' + i;
+      return '<h4>' + it.q + '</h4><textarea class="ans" data-k="' + k + '" rows="' + (it.rows||6) +
+        '" placeholder="' + (side === 'right' ? 'Viết bài luận của em ở đây…' : 'Ghi nhanh ý tưởng, dàn ý, từ vựng định dùng…') +
+        '"></textarea><div class="wc" id="wc_' + k + '"></div>';
+    }).join('');
+    h += '<div class="split"><div class="left"><div class="pt" style="font-weight:700;color:#08397A;font-size:14px;letter-spacing:.04em;margin-bottom:6px">ĐỀ BÀI</div>' +
+      '<div class="prompt">' + (t.intro||'') + '</div>' +
+      (t.note ? '<div class="note">' + t.note + '</div>' : '') +
+      cell(L, 'left') + '</div><div class="right">' + cell(R, 'right') + '</div></div>';
+  } else {
+    t.items.forEach((it, i) => {
+      const k = t.id + '_' + i;
+      h += '<div class="item"><div class="q"><span class="n">' + (i+1) + '.</span> ' + it.q + '</div>';
+      if (it.type === 'select') {
+        h += '<select class="ans" data-k="' + k + '"><option value="">-- chọn --</option>' +
+          it.options.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>';
+      } else if (it.type === 'fill') {
+        h += '<input class="ans" data-k="' + k + '" placeholder="Viết câu trả lời…">';
+      } else if (it.type === 'opinion') {
+        h += '<div class="radios">' + it.options.map(o =>
+          '<label><input type="radio" class="ans" name="' + k + '" data-k="' + k + '" value="' + o[0] + '"> ' + o[1] + '</label>').join('') + '</div>';
+      } else {
+        h += '<textarea class="ans" data-k="' + k + '" rows="' + (it.rows||4) +
+          '" placeholder="Viết câu trả lời của em…"></textarea><div class="wc" id="wc_' + k + '"></div>';
+      }
+      if (it.hint) h += '<div class="hint" id="hint_' + k + '">Gợi ý: ' + it.hint + '</div>';
+      h += '</div>';
+    });
+  }
+  h += '<div class="actions"><button class="main" data-check="' + ti + '">Kiểm tra</button>' +
+       '<span style="color:#64748B;font-size:14px">Làm đúng từ 70% trở lên để mở phần tiếp theo.</span></div>' +
+       '<div class="result" id="res' + ti + '"></div>';
+  p.innerHTML = h;
+  panelsEl.appendChild(p);
+});
+
+/* ---------- logic ---------- */
+function getVal(k){
+  const el = document.querySelector('[data-k="' + k + '"]');
+  if (!el) return '';
+  if (el.type === 'checkbox') return el.checked ? '1' : '';
+  if (el.type === 'radio') { const c = document.querySelector('[data-k="' + k + '"]:checked'); return c ? c.value : ''; }
+  return el.value;
+}
+function setVal(k, v){
+  const els = document.querySelectorAll('[data-k="' + k + '"]');
+  els.forEach(el => {
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = (el.value === v);
+    else el.value = v;
+  });
+}
+function judge(it, v){
+  if (it.type === 'free') return words(v) >= (it.minWords || 1);
+  if (it.type === 'opinion') return v !== '';
+  if (it.type === 'select') return v === it.answer;
+  const n = norm(v);
+  if (!n) return false;
+  return it.answers.some(a => { const an = norm(a); return n === an || n.indexOf(an) >= 0; });
+}
+function check(ti){
+  const t = DATA.tasks[ti];
+  const res = document.getElementById('res' + ti);
+  state.checks[t.id] = (state.checks[t.id] || 0) + 1;
+  if (t.kind === 'vocab') {
+    const total = t.vocab.length;
+    let done = 0;
+    t.vocab.forEach((v,i) => { if (getVal(t.id + '_v' + i)) done++; });
+    const pct = Math.round(done/total*100);
+    res.className = 'result show ' + (pct >= 70 ? 'good' : 'bad');
+    res.textContent = pct >= 70 ? ('Đã học xong ' + done + '/' + total + ' từ. Mở được phần tiếp theo.')
+                                : ('Mới tick ' + done + '/' + total + ' từ. Học đủ ít nhất 70% rồi quay lại nhé.');
+    if (state.first[t.id] === undefined) state.first[t.id] = pct;
+    if (pct >= 70) unlock(ti+1);
+    save(); paintTabs(); return;
+  }
+  let ok = 0;
+  t.items.forEach((it,i) => {
+    const k = t.id + '_' + i, v = getVal(k), good = judge(it, v);
+    if (good) ok++;
+    document.querySelectorAll('[data-k="' + k + '"]').forEach(el => {
+      if (el.type === 'radio') return;
+      el.classList.remove('wrong','ok');
+      el.classList.add(good ? 'ok' : 'wrong');
+    });
+    const hint = document.getElementById('hint_' + k);
+    if (hint) hint.classList.toggle('show', !good);
+  });
+  const total = t.items.length, pct = Math.round(ok/total*100);
+  if (state.first[t.id] === undefined) state.first[t.id] = pct;
+  res.className = 'result show ' + (pct >= 70 ? 'good' : 'bad');
+  res.textContent = pct >= 70
+    ? ('Tốt lắm — đúng ' + ok + '/' + total + ' (' + pct + '%). Em đã mở được phần tiếp theo.')
+    : ('Đúng ' + ok + '/' + total + ' (' + pct + '%). Những ô viền đỏ là chỗ cần sửa — đọc lại bài rồi làm lại, đủ 70% sẽ mở phần sau. (Phần tự viết chỉ cần viết đủ ý và đủ độ dài.)');
+  if (pct >= 70) unlock(ti+1);
+  save(); paintTabs();
+}
+function unlock(i){ if (i < DATA.tasks.length && state.unlocked.indexOf(i) < 0) state.unlocked.push(i); }
+function show(ti){
+  if (!PREVIEW && state.unlocked.indexOf(ti) < 0) return;
+  state.current = ti;
+  DATA.tasks.forEach((t,i) => document.getElementById('panel'+i).style.display = (i===ti?'block':'none'));
+  paintTabs(); save();
+  window.scrollTo({top: document.getElementById('tabs').offsetTop - 10, behavior:'smooth'});
+}
+function paintTabs(){
+  [...tabsEl.children].forEach((b,i) => {
+    const t = DATA.tasks[i];
+    b.classList.toggle('on', i === state.current);
+    b.classList.toggle('done', (state.first[t.id]||0) >= 70);
+    b.disabled = !PREVIEW && state.unlocked.indexOf(i) < 0;
+  });
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) check(+c.dataset.check);
+});
+
+/* ---------- autosave ---------- */
+function collect(){
+  state.answers = {};
+  document.querySelectorAll('.ans[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.type === 'radio') { if (el.checked) state.answers[k] = el.value; }
+    else if (el.type === 'checkbox') state.answers[k] = el.checked ? '1' : '';
+    else state.answers[k] = el.value;
+  });
+  state.name = document.getElementById('sname').value;
+  state.hl = {};
+  document.querySelectorAll('.passage, .note, .wordbox').forEach((el,i) => { state.hl['p'+i] = el.innerHTML; });
+}
+function save(){
+  if (TEACHER_MODE) return;
+  collect();
+  try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch(e){}
+  const d = new Date();
+  document.getElementById('savedAt').textContent =
+    ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+  const el = document.getElementById('elapsed');
+  if (el) el.textContent = Math.floor((state.activeSec||0)/60) + ' phút';
+}
+function load(){
+  if (TEACHER_MODE) return;
+  let raw = null;
+  try { raw = localStorage.getItem(SKEY); } catch(e){}
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    state = Object.assign(state, s);
+    Object.keys(s.answers||{}).forEach(k => setVal(k, s.answers[k]));
+    document.getElementById('sname').value = s.name || '';
+    const els = document.querySelectorAll('.passage, .note, .wordbox');
+    Object.keys(s.hl||{}).forEach(k => { const i = +k.slice(1); if (els[i]) els[i].innerHTML = s.hl[k]; });
+  } catch(e){}
+}
+document.addEventListener('input', e => { if (e.target.closest('.wrap')) { countWords(e.target); save(); } });
+document.addEventListener('change', e => { if (e.target.closest('.wrap')) save(); });
+function countWords(el){
+  if (el.tagName !== 'TEXTAREA') return;
+  const wc = document.getElementById('wc_' + el.dataset.k);
+  if (wc) wc.textContent = words(el.value) + ' từ';
+}
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Xoá toàn bộ bài đang làm và bắt đầu lại từ đầu?')) return;
+  try { localStorage.removeItem(SKEY); } catch(e){}
+  location.reload();
+};
+
+/* ---------- highlight ---------- */
+const menu = document.getElementById('hlmenu');
+let hlRange = null;
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('input, textarea, select')) return;
+  const zone = e.target.closest('.passage, .note, .wordbox, .q, .intro');
+  if (!zone) return;
+  e.preventDefault();
+  const sel = window.getSelection();
+  if (sel.isCollapsed) {
+    const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (r) { const n = r.startContainer; if (n.nodeType === 3) {
+      const txt = n.textContent; let a = r.startOffset, b = r.startOffset;
+      while (a > 0 && /[\w'-]/.test(txt[a-1])) a--;
+      while (b < txt.length && /[\w'-]/.test(txt[b])) b++;
+      const rr = document.createRange(); rr.setStart(n, a); rr.setEnd(n, b);
+      sel.removeAllRanges(); sel.addRange(rr);
+    }}
+  }
+  hlRange = sel.rangeCount ? sel.getRangeAt(0) : null;
+  if (!hlRange || hlRange.collapsed) return;
+  menu.style.display = 'block';
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
+  menu.style.top  = Math.min(e.clientY, window.innerHeight - 160) + 'px';
+});
+document.addEventListener('click', () => { menu.style.display = 'none'; });
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !hlRange) return;
+  const c = b.dataset.c;
+  if (c === 'none') {
+    const anc = hlRange.commonAncestorContainer;
+    const root = (anc.nodeType === 1 ? anc : anc.parentNode).closest('.passage, .note, .wordbox, .q, .intro');
+    if (root) root.querySelectorAll('mark').forEach(m => {
+      if (hlRange.intersectsNode(m)) m.replaceWith(document.createTextNode(m.textContent));
+    });
+  } else {
+    const m = document.createElement('mark'); m.className = c;
+    try { m.appendChild(hlRange.extractContents()); hlRange.insertNode(m); } catch(err){}
+  }
+  window.getSelection().removeAllRanges();
+  menu.style.display = 'none';
+  save();
+});
+
+/* ---------- đồng hồ làm bài ---------- */
+function two(n){ return ('0'+n).slice(-2); }
+function stamp(d){ return two(d.getDate())+'/'+two(d.getMonth()+1)+'/'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds()); }
+function hms(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s2 = sec%60;
+  return (h ? h + ' giờ ' : '') + m + ' phút ' + s2 + ' giây';
+}
+if (!state.startedMs) { const d0 = new Date(); state.startedMs = d0.getTime(); state.startedAt = stamp(d0); }
+setInterval(() => {
+  if (document.visibilityState === 'visible') { state.activeSec += 5; save(); }
+}, 5000);
+function clockInfo(){
+  const now = new Date();
+  return { submittedAt: stamp(now), startedAt: state.startedAt,
+           timeSpent: hms(state.activeSec) + ' (ngồi làm) / ' + hms((now.getTime() - state.startedMs)/1000) + ' (từ lúc mở bài)' };
+}
+
+/* ---------- submit ---------- */
+function buildPayload(){
+  const name = (document.getElementById('sname').value || '').trim() || 'Chưa điền tên';
+  const items = [], pdfItems = [], secs = [];
+  DATA.tasks.forEach(t => {
+    if (t.kind === 'vocab') {
+      let done = 0; t.vocab.forEach((v,i) => { if (getVal(t.id+'_v'+i)) done++; });
+      secs.push(t.label + ': ' + done + '/' + t.vocab.length + ' từ');
+      pdfItems.push({ part: t.label, question: 'Số từ đã học thuộc', studentAnswer: done + '/' + t.vocab.length,
+                      correctAnswer: '', isCorrect: done >= t.vocab.length*0.7, behavior: '' });
+      return;
+    }
+    let ok = 0;
+    t.items.forEach((it,i) => {
+      const k = t.id + '_' + i, v = getVal(k), good = judge(it, v);
+      if (good) ok++;
+      let shown = v;
+      if (it.type === 'select' || it.type === 'opinion') {
+        const o = (it.options||[]).find(x => x[0] === v); shown = o ? o[1] : v;
+      }
+      const row = { part: t.label + ' - Câu ' + (i+1), question: String(it.q).replace(/<[^>]+>/g,''),
+                    studentAnswer: shown, correctAnswer: '', isCorrect: good,
+                    pillar: it.type === 'free' ? 'Tự viết' : '', behavior: '' };
+      pdfItems.push(row);
+      if (!good) items.push(row);
+    });
+    secs.push(t.label + ': ' + ok + '/' + t.items.length + (state.first[t.id] !== undefined ? ' (lần đầu ' + state.first[t.id] + '%)' : ''));
+  });
+  const totalItems = pdfItems.length, okItems = pdfItems.filter(x => x.isCorrect).length;
+  const checks = Object.keys(state.checks).map(k => k + ':' + state.checks[k]).join(' ');
+  const clk = clockInfo();
+  return {
+    studentName: name,
+    lessonTitle: DATA.lesson,
+    exerciseType: DATA.kind + ' Writing',
+    totalScore: okItems + '/' + totalItems + ' (' + Math.round(okItems/totalItems*100) + '%)',
+    sectionSummary: secs.join(' | '),
+    behaviorSummary: 'Số lần bấm Kiểm tra — ' + checks,
+    submittedAt: clk.submittedAt,
+    startedAt: clk.startedAt,
+    timeSpent: clk.timeSpent,
+    items: items, pdfItems: pdfItems
+  };
+}
+document.getElementById('btnSubmit').onclick = async () => {
+  const st = document.getElementById('subStatus');
+  if (!document.getElementById('sname').value.trim()) { alert('Em điền họ tên vào ô đầu trang trước khi nộp nhé.'); return; }
+  if (PREVIEW) { st.textContent = 'Bản xem thử — không gửi bài lên Drive.'; return; }
+  st.textContent = 'Đang tạo file và gửi lên Drive…';
+  try {
+    const r = await fetch(ENDPOINT, { method:'POST', body: JSON.stringify(buildPayload()),
+      headers: { 'Content-Type':'text/plain;charset=utf-8' } });
+    const j = await r.json();
+    if (j.pdfUrl) {
+      document.getElementById('driveLink').value = j.pdfUrl;
+      document.getElementById('linkbox').classList.add('show');
+      st.textContent = 'Đã nộp xong.';
+    } else {
+      st.textContent = 'Đã gửi nhưng chưa lấy được link. Em báo thầy giúp nhé.';
+    }
+  } catch (err) {
+    st.textContent = 'Không gửi được (kiểm tra mạng rồi bấm lại). Lỗi: ' + err.message;
+  }
+};
+document.getElementById('btnCopy').onclick = () => {
+  const i = document.getElementById('driveLink'); i.select();
+  navigator.clipboard.writeText(i.value).then(() => alert('Đã copy link. Dán vào tab ' + SHEET_TAB + ' trên sheet nhé.'));
+};
+
+/* ---------- init ---------- */
+load();
+if (PREVIEW) DATA.tasks.forEach((t,i) => unlock(i));
+document.querySelectorAll('textarea.ans').forEach(countWords);
+show(Math.min(state.current||0, DATA.tasks.length-1));
+save();
+</script></body></html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BÀI TẬP SAU BUỔI HỌC — UNIT 7: WRITING</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--navy:#08397A;--gold:#FFBD59;--ink:#0F172A;--line:#CBD5E1;--bg:#F1F5F9;--red:#DC2626;--green:#16A34A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans Pro',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 120px}
+.preview-bar{background:var(--red);color:#fff;text-align:center;font-weight:700;padding:8px;letter-spacing:.06em}
+header{background:var(--navy);color:#fff;padding:26px 24px;border-radius:0 0 14px 14px}
+header h1{margin:0 0 4px;font-size:25px;line-height:1.25}
+header .sub{opacity:.9;font-size:15px}
+.goal{border-left:5px solid var(--gold);background:#fff;padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.goal b{color:var(--navy)}
+.idbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.idbox label{font-weight:600;color:var(--navy)}
+.idbox input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;min-width:230px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 0}
+.tabs button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:#64748B;padding:8px 13px;border-radius:9px 9px 0 0;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button.done{border-color:var(--green);color:var(--green)}
+.tabs button.on.done{background:var(--green);color:#fff}
+.tabs button[disabled]{opacity:.45;cursor:not-allowed}
+.panel{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:22px}
+.panel h2{margin:0 0 4px;font-size:21px;color:var(--navy)}
+.mins{color:#64748B;font-size:14px;margin-bottom:12px}
+.tag-new{background:var(--gold);color:#4A3200;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.intro{margin:0 0 14px}
+.note{background:#FFF8E7;border:1px dashed var(--gold);border-radius:9px;padding:11px 14px;margin:14px 0;font-size:15px}
+.passage{background:#F8FAFC;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:0 9px 9px 0;padding:14px 16px;margin:14px 0}
+.passage .pt{font-weight:700;color:var(--navy);font-size:14px;letter-spacing:.04em;margin-bottom:6px}
+.passage p{margin:0 0 10px}.passage p:last-child{margin:0}
+.wordbox{background:#fff;border:2px solid var(--navy);border-radius:9px;padding:12px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+.wordbox span{background:#EEF2F7;border-radius:6px;padding:4px 10px;font-size:15px}
+.item{border-top:1px solid #E2E8F0;padding:13px 0}
+.item:first-child{border-top:0}
+.q{margin-bottom:7px}
+.q .n{display:inline-block;min-width:26px;font-weight:700;color:var(--navy)}
+input.ans,select.ans{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;min-width:260px;background:#fff}
+textarea.ans{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#fff}
+.ans.wrong{border:2px solid var(--red);background:#FEF2F2}
+.ans.ok{border:2px solid var(--green);background:#F0FDF4}
+.radios label{display:block;padding:4px 0;cursor:pointer}
+.hint{font-size:14px;color:#92400E;background:#FFFBEB;border-radius:6px;padding:6px 10px;margin-top:6px;display:none}
+.hint.show{display:block}
+.wc{font-size:13px;color:#64748B;margin-top:4px}
+.actions{margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.main{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;padding:11px 20px;border-radius:9px;cursor:pointer}
+button.ghost{font:inherit;font-weight:600;background:#fff;color:var(--navy);border:1px solid var(--navy);padding:10px 16px;border-radius:9px;cursor:pointer}
+.result{margin-top:14px;padding:12px 15px;border-radius:9px;font-weight:600;display:none}
+.result.show{display:block}
+.result.bad{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+.result.good{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+.submit-zone{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:20px;margin-top:26px}
+.submit-zone h3{margin:0 0 8px;color:var(--navy)}
+.remind{background:#FEF2F2;border:2px solid var(--red);color:#991B1B;border-radius:9px;padding:12px 14px;font-weight:700;margin:12px 0}
+.linkbox{display:none;margin-top:14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:9px;padding:14px}
+.linkbox.show{display:block}
+.linkbox input{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;margin:8px 0}
+.saver{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:#475569;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:60}
+.saver button{font:inherit;font-size:13px;border:0;background:none;color:var(--red);cursor:pointer;text-decoration:underline;padding:0 0 0 8px}
+.hl1{background:#FEF08A}.hl2{background:#BBF7D0}.hl3{background:#BFDBFE}
+#hlmenu{position:fixed;display:none;z-index:90;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:6px}
+#hlmenu button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;cursor:pointer;border-radius:6px}
+#hlmenu button:hover{background:#F1F5F9}
+#hlmenu .sw{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+.locked-msg{color:#64748B;font-style:italic}
+.saveinfo{background:#ECFDF5;border:2px solid #16A34A;border-radius:10px;padding:13px 16px;margin:16px 0;color:#14532D}
+.saveinfo b{color:#166534}
+.split{display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:start}
+.split .left{position:sticky;top:10px;background:#F8FAFC;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:0 10px 10px 0;padding:14px 16px;max-height:84vh;overflow:auto}
+.split .left .prompt{font-size:15px}
+.split .left .note{font-size:14px;padding:10px 12px}
+.split .right textarea.ans{min-height:70vh;line-height:1.8}
+.split h4{margin:14px 0 6px;color:var(--navy);font-size:16px}
+@media(max-width:860px){.split{grid-template-columns:1fr}.split .left{position:static;max-height:none}.split .right textarea.ans{min-height:50vh}}
+@media(max-width:640px){header h1{font-size:21px}.panel{padding:16px}input.ans,select.ans{min-width:100%}}
+</style></head><body>
+
+<div class="wrap">
+<header>
+  <h1>BÀI TẬP SAU BUỔI HỌC — UNIT 7: WRITING</h1>
+  <div class="sub">Skills Module Unit 7 Writing + Exam Skills · Mindset for IELTS 1 · 2 buổi × 45–60 phút</div>
+</header>
+<div class="goal"><b>Mục tiêu:</b> Luyện lại quy trình: nhận diện chủ đề → lập dàn ý 6 câu hỏi → viết đoạn có point + evidence → viết trọn một bài Task 2 dạng agree/disagree.</div>
+<div class="saveinfo"><b>Bài của em được tự động lưu trên máy này.</b> Em có thể đóng trang giữa chừng, lúc nào mở lại đúng đường link này trên cùng máy tính thì mọi câu đã làm và bài đang viết dở vẫn còn nguyên. Góc dưới bên phải màn hình luôn hiện giờ lưu gần nhất. Chỉ khi bấm <i>Làm lại từ đầu</i> thì bài mới bị xoá.<br>Trang có ghi lại <b>giờ nộp</b> và <b>thời gian em ngồi làm bài</b> để gửi kèm cho thầy.</div>
+<div class="idbox">
+  <label for="sname">Họ tên học viên</label><input id="sname" placeholder="Ví dụ: Phương Chi">
+  <span style="color:#64748B;font-size:14px">Điền tên trước khi làm bài — tên này sẽ hiện trên file nộp.</span>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="submit-zone">
+  <h3>Nộp bài</h3>
+  <div>Bấm <b>Nộp bài</b> khi đã làm xong tất cả các phần. Trang sẽ tạo file PDF bài làm của em và gửi lên Drive của thầy.</div>
+  <div class="remind" id="remind1"></div>
+  <button class="main" id="btnSubmit">Nộp bài</button>
+  <span id="subStatus" style="margin-left:10px;color:#64748B"></span>
+  <div class="linkbox" id="linkbox">
+    <b>Đã nộp xong. Link bài làm của em:</b>
+    <input id="driveLink" readonly onclick="this.select()">
+    <button class="ghost" id="btnCopy">Copy link</button>
+    <div class="remind" id="remind2"></div>
+  </div>
+</div>
+</div>
+
+<div class="saver">Đã tự động lưu lúc <span id="savedAt">--:--</span> · đã làm <span id="elapsed">0 phút</span><button id="btnReset">Làm lại từ đầu</button></div>
+<div id="hlmenu">
+  <button data-c="hl1"><span class="sw" style="background:#FEF08A"></span>Tô vàng</button>
+  <button data-c="hl2"><span class="sw" style="background:#BBF7D0"></span>Tô xanh lá</button>
+  <button data-c="hl3"><span class="sw" style="background:#BFDBFE"></span>Tô xanh dương</button>
+  <button data-c="none"><span class="sw" style="background:#fff;border:1px solid #CBD5E1"></span>Xoá tô màu</button>
+</div>
+
+<script>
+const PREVIEW = false;
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec";
+const DATA = {"lesson": "Unit 7 Writing — Post-class (Mindset 1)", "kind": "Post-class", "tasks": [{"id": "m1", "label": "Module 1", "title": "Exercise 1 — Nhận diện chủ đề của đề bài", "minutes": 8, "kind": "items", "intro": "Trước khi lập dàn ý Task 2, em cần đủ ý. Biết rõ các chủ đề IELTS thì sẽ nghĩ ra ý nhanh hơn. Ghép mỗi đề bài với chủ đề của nó. (Có 2 chủ đề được dùng 2 lần.)", "items": [{"type": "select", "q": "Today many parents spend less time with their children than parents in the past. Some people say that this is a serious problem. Do you agree or disagree?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "family or friends"}, {"type": "select", "q": "Discuss the advantages and disadvantages for countries where governments spend a lot of money on museums and monuments.", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "culture"}, {"type": "select", "q": "Some people believe that drinking water is the most important part of being healthy while others think eating fruit is. Discuss both views and give your opinion.", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "food and drink"}, {"type": "select", "q": "A lot of people want to get a university education. Discuss the arguments for and against going to university.", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "work or studies"}, {"type": "select", "q": "In some countries it is traditional for men to work and women to stay to look after the family. What are the advantages and disadvantages of this?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "culture"}, {"type": "select", "q": "Some people think that nurses should be paid more than teachers while others believe that teachers deserve higher pay than nurses. Compare both opinions and give your own view.", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "work or studies"}, {"type": "select", "q": "Traffic in big cities is increasing. What are the problems associated with too much traffic and what could the solutions be?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "travel"}, {"type": "select", "q": "Some people prefer to buy things online while others choose to go into a shop. What are the advantages and disadvantages of shopping in these ways?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "shopping"}, {"type": "select", "q": "Knowing the history of their country is very important to some people. What is your opinion about this?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "history"}, {"type": "select", "q": "Many people prefer to watch sport on TV rather than playing it themselves. Why is this case? What problems can this cause?", "options": [["culture", "culture"], ["family or friends", "family or friends"], ["food and drink", "food and drink"], ["free time", "free time"], ["history", "history"], ["shopping", "shopping"], ["travel", "travel"], ["work or studies", "work or studies"]], "answer": "free time"}]}, {"id": "m2", "label": "Module 2", "title": "Exercise 2 — Bảo tàng & danh thắng nổi tiếng ở nước nào?", "minutes": 5, "kind": "items", "intro": "Ghép mỗi địa danh với quốc gia của nó. Đây là kho ví dụ cụ thể em có thể dùng trong bài viết về chủ đề culture.", "items": [{"type": "select", "q": "Tipasa", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Algeria"}, {"type": "select", "q": "The Acropolis", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Greece"}, {"type": "select", "q": "The Hermitage", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Russia"}, {"type": "select", "q": "The Great Wall", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "China"}, {"type": "select", "q": "Uluru", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Australia"}, {"type": "select", "q": "The Victoria Falls", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Zambia/Zimbabwe"}, {"type": "select", "q": "The pyramids", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Egypt"}, {"type": "select", "q": "Machu Picchu", "options": [["Algeria", "Algeria"], ["Australia", "Australia"], ["China", "China"], ["Egypt", "Egypt"], ["Greece", "Greece"], ["Peru", "Peru"], ["Russia", "Russia"], ["Zambia/Zimbabwe", "Zambia/Zimbabwe"]], "answer": "Peru"}]}, {"id": "m3", "label": "Module 3", "title": "Exercise 3 — Mind map 'six-question technique'", "minutes": 7, "kind": "items", "intro": "Đề: <i>Discuss the advantages and disadvantages for countries where governments spend a lot of money on museums and landmarks.</i><br>Mỗi ô dưới đây là một phần của mind map. Chọn câu hỏi đúng cho từng ô.", "items": [{"type": "select", "q": "1. Governments of countries with enough money / countries where there are big museums or famous landmarks", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "who"}, {"type": "select", "q": "2. Advantages = rich culture for the people, money from tourism. Disadvantage = less money spent on important things like education and health", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "what"}, {"type": "select", "q": "3. Governments want people to be happy and create tourism", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "why"}, {"type": "select", "q": "4. Museum = the Hermitage Museum, Russia. Landmarks = the Pyramids, Egypt", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "where"}, {"type": "select", "q": "5. Governments spend taxes on the museums / landmarks", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "how"}, {"type": "select", "q": "6. I think it's a good idea because culture is important, but I think healthcare is more important", "options": [["who", "Who?"], ["what", "What?"], ["why", "Why?"], ["where", "Where?"], ["how", "How?"], ["op", "My opinion?"]], "answer": "op"}]}, {"id": "m4", "label": "Module 4", "title": "Exercise 4 — Hoàn thành ghi chú dàn ý", "minutes": 7, "kind": "items", "intro": "Dùng các cụm trong khung để hoàn thành ghi chú dàn ý của một học viên.", "wordbox": ["attract tourists", "for education and health", "good and bad points", "happiness", "landmarks and schools/hospitals", "rich cultural life", "services like healthcare are more important"], "items": [{"type": "fill", "q": "Introduction: True = some governments use a lot of tax income for museums and landmarks. In my view, this has both ______.", "answers": ["good and bad points"]}, {"type": "fill", "q": "Advantage 1. Provides ______", "answers": ["rich cultural life"]}, {"type": "fill", "q": "Advantage 2. Increases ______", "answers": ["happiness"]}, {"type": "fill", "q": "Advantage 3. Landmarks ______", "answers": ["attract tourists"]}, {"type": "fill", "q": "Disadvantage 1. Less money ______", "answers": ["for education and health"]}, {"type": "fill", "q": "Disadvantage 2. Some countries must choose between ______", "answers": ["landmarks and schools/hospitals"]}, {"type": "fill", "q": "Conclusion: There are advantages and disadvantages. Although it is a good idea, I think ______", "answers": ["services like healthcare are more important"]}]}, {"id": "m5", "label": "Module 5", "title": "Exercise 5 — Điền bài luận từ dàn ý", "minutes": 10, "kind": "items", "intro": "Dùng ghi chú ở Exercise 4 để điền vào bài luận. Điền đúng từ/cụm từ cho mỗi ô trống.", "passage": "There is no doubt that governments of countries with enough money use a lot of tax income for museums and landmarks. In my view, <b>[1]</b>: looking after the culture of any country is important but services like healthcare are more important. In this essay, I am going to discuss the advantages and disadvantages of supporting museums and landmarks financially and lastly, give my opinion.\nOn the one hand, governments spending taxes on museums and landmarks has clear advantages. Providing a <b>[2]</b> for the population increases national <b>[3]</b>. Landmarks that are looked after well also <b>[4]</b>. For example, a lot of Russians visit the Hermitage Museum in St. Petersburg and think it is an important part of their country. The pyramids in Egypt are important to the local economy with lots of visitors staying in hotels nearby and going to shops and restaurants.\nOn the other hand, if the government spends taxes on museums and landmarks it has less money to spend on services like <b>[5]</b>. Some countries that have famous <b>[6]</b> must choose between looking after them and spending the money on schools and <b>[7]</b>. In Zimbabwe, for example, looking after the roads, paths and land near the Victoria Falls costs as much money as paying for several schools and medical centers.\nIn conclusion, there are <b>[8]</b> to a government supporting museums and landmarks with taxes. Although I think it is a good idea, I think services like healthcare are more important.", "passage_title": "BÀI LUẬN (Exercise 5)", "passage_pre": true, "items": [{"type": "fill", "q": "[1]", "answers": ["good and bad points"]}, {"type": "fill", "q": "[2]", "answers": ["rich cultural life", "cultural life"]}, {"type": "fill", "q": "[3]", "answers": ["happiness"]}, {"type": "fill", "q": "[4]", "answers": ["attract tourists"]}, {"type": "fill", "q": "[5]", "answers": ["education and health"]}, {"type": "fill", "q": "[6]", "answers": ["landmarks"]}, {"type": "fill", "q": "[7]", "answers": ["hospitals"]}, {"type": "fill", "q": "[8]", "answers": ["advantages and disadvantages"]}]}, {"id": "m6", "label": "Module 6", "title": "Exercise 6 — Rút dàn ý 6 câu hỏi từ bài luận", "minutes": 10, "kind": "items", "intro": "Đọc bài luận dưới đây rồi điền thông tin còn thiếu vào ghi chú của học viên.", "passage": "There is no doubt that some nations do not earn enough income to support their cultural attractions. In my opinion, these countries should spend most money on the museums and landmarks that will provide the highest profit for the country. In this essay, I am going to discuss some of the difficulties associated with not looking after museums and landmarks and give some possible answers to them.\nOn the one hand, it might be difficult for countries without high tax incomes to look after their museums and landmarks. Some countries need to spend money first on schools and hospitals. This might cause famous paintings or monuments to be damaged or for people to forget about their country's history. For example, in 2011 I visited a Roman town in Algeria called Tipasa. The government does not have enough money to support it and so the local people do not learn much about it.\nOn the other hand, spending money on cultural attractions can make a profit. Famous museums and landmarks attract tourists and these visitors spend a lot of money. The people then pay more taxes and the government has more money to spend on things like healthcare. In Greece most tourists who go to Athens want to visit the Acropolis where they spend money in gift shops and cafés. It is, therefore, important that the Greek government looks after the Acropolis.\nIn conclusion, if countries without a lot of money pay for the cultural attractions that will make the most profit for the country, they can then spend that money on important services like healthcare.", "passage_title": "BÀI LUẬN (Exercise 6)", "passage_pre": true, "items": [{"type": "fill", "q": "1. Who am I writing about? — Nations which do not earn enough income to support their cultural ______.", "answers": ["attractions"]}, {"type": "fill", "q": "2. What are the problems? — Some countries need to spend money first on ______ and hospitals.", "answers": ["schools"]}, {"type": "fill", "q": "2. What are the solutions? — Nations without a lot of money should at least pay for the cultural attractions that will make the most ______ for the country.", "answers": ["profit"]}, {"type": "fill", "q": "3. Why is it important to find solutions? — …might cause famous paintings or ______ to be damaged…", "answers": ["monuments"]}, {"type": "fill", "q": "3. …or people to forget about their ______.", "answers": ["history"]}, {"type": "fill", "q": "4. Where will I write about? — Tipasa in ______.", "answers": ["algeria"]}, {"type": "fill", "q": "4. The ______ in Athens, Greece.", "answers": ["acropolis"]}, {"type": "fill", "q": "5. How does the solution work? — Famous museums and landmarks attract tourists and these ______ spend a lot of money.", "answers": ["visitors"]}, {"type": "fill", "q": "6. My opinion? — …the cultural attractions that will make the most profit for the ______.", "answers": ["country"]}, {"type": "fill", "q": "6. They can then spend that money on important services like ______.", "answers": ["healthcare"]}]}, {"id": "m7", "label": "Module 7", "title": "Exercise 7 — Chia đúng dạng động từ", "minutes": 8, "kind": "items", "intro": "Đề: <i>Some countries may not have enough money to look after their museums and landmarks. What are some of the problems associated with not looking after museums and landmarks, and what are some of the possible solutions?</i><br>Hoàn thành bài luận bằng dạng đúng của động từ trong ngoặc.", "passage": "There is no doubt that some nations do not <b>[1]</b> (earn) enough income to support their cultural attractions. In my opinion, these countries should spend most money on the museums and landmarks that will provide the highest profit for the country. In this essay, I <b>[2]</b> (go) to discuss some of the difficulties associated with not looking after museums and landmarks and give some possible answers to them.\nOn the one hand, it <b>[3]</b> (might) be difficult for countries without high tax incomes to look after their museums and landmarks. Some countries need to spend money first on schools and hospitals. This might cause famous paintings or monuments to <b>[4]</b> (be) damaged or for people to forget about their country's history. For example, in 2011, I <b>[5]</b> (visit) a Roman town in Algeria called Tipasa. The government <b>[6]</b> (do) not have enough money to support it and so the local people <b>[7]</b> (do) not learn much about it.\nOn the other hand, spending money on cultural attractions can make a profit. Famous museums and landmarks attract tourists and these visitors spend a lot of money. The people then <b>[8]</b> (pay) more taxes and the government <b>[9]</b> (have) more money to spend on things like healthcare. In Greece most tourists who go to Athens want to visit the Acropolis where they spend money in gift shops and cafés. It is, therefore, important that the Greek government <b>[10]</b> (look) after the Acropolis.", "passage_title": "BÀI LUẬN (Exercise 7)", "passage_pre": true, "items": [{"type": "fill", "q": "[1] earn", "answers": ["earn"]}, {"type": "fill", "q": "[2] go", "answers": ["am going"]}, {"type": "fill", "q": "[3] might", "answers": ["might"]}, {"type": "fill", "q": "[4] be", "answers": ["be"]}, {"type": "fill", "q": "[5] visit", "answers": ["visited"]}, {"type": "fill", "q": "[6] do", "answers": ["does"]}, {"type": "fill", "q": "[7] do", "answers": ["do"]}, {"type": "fill", "q": "[8] pay", "answers": ["pay"]}, {"type": "fill", "q": "[9] have", "answers": ["has"]}, {"type": "fill", "q": "[10] look", "answers": ["looks"]}]}, {"id": "m8", "label": "Module 8", "title": "Exercise 8 — Lập dàn ý cho đề Writing Task 2", "minutes": 12, "kind": "items", "intro": "<b>Đề:</b> In some countries it is traditional for men to work and women to stay at home to look after the family. What are the advantages and disadvantages of this?<br>Ở bài này em CHƯA viết cả bài — chỉ lập dàn ý 6 câu hỏi và viết mở bài.", "note": "Dàn ý tốt = bài viết nhanh. Mỗi ý chính phải kèm 1 dẫn chứng cụ thể.", "items": [{"type": "free", "q": "Who? — Em viết về ai?", "minWords": 5, "rows": 2}, {"type": "free", "q": "What? — 2 advantages + 2 disadvantages", "minWords": 15, "rows": 4}, {"type": "free", "q": "Where? — Ví dụ cụ thể ở nước nào / gia đình nào?", "minWords": 5, "rows": 2}, {"type": "free", "q": "My opinion? — Ý kiến của em", "minWords": 8, "rows": 2}, {"type": "free", "q": "Viết MỞ BÀI (2–3 câu, nêu rõ ý kiến):", "minWords": 25, "rows": 4}]}, {"id": "exam", "label": "EXAM SKILLS", "title": "EXAM SKILLS — Viết bài luận hoàn chỉnh (Writing Task 2)", "minutes": 45, "kind": "items", "exam": true, "layout": "split", "intro": "<b>Đề:</b> Do you agree or disagree that celebrities are paid far too much money?<br>Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.", "note": "Lời khuyên của sách: viết dàn ý ngắn trước · nêu ý kiến rõ ràng · mỗi ý chính phải có dẫn chứng · nhắc tới ý kiến ngược lại một cách ngắn gọn · để dành vài phút kiểm tra lại bài.<br><br><b>Gợi ý ý tưởng (em có thể dùng nếu muốn):</b><br><u>Agree</u>: Essential workers such as nurses and teachers often receive low salaries · Celebrities are often born with their talent for singing or acting — they have not spent years at university like doctors and engineers · Most of them waste their money on expensive houses, cars and parties.<br><u>Disagree</u>: Celebrities do not have a private life and work very hard · Very few people reach the top levels of music, acting or sport — we should reward those that do · It is a case of supply and demand: we create demand by going to see their concerts and buying their music.", "items": [{"type": "free", "q": "Nháp ý tưởng / dàn ý ngắn", "minWords": 15, "rows": 14, "side": "left"}, {"type": "free", "q": "BÀI VIẾT HOÀN CHỈNH (ít nhất 250 từ)", "minWords": 230, "rows": 26, "side": "right"}]}]};
+const SHEET_TAB = "NỘP BÀI";
+const REMIND = 'Bấm Nộp bài, copy link rồi dán vào tab ' + SHEET_TAB + ' trên sheet bài tập, đúng dòng bài tập của em.';
+document.getElementById('remind1').textContent = REMIND;
+document.getElementById('remind2').textContent = REMIND;
+
+const TEACHER_MODE = new URLSearchParams(location.search).has('data');
+const SKEY = 'u7w:' + location.pathname + (PREVIEW ? ':preview' : '');
+
+let state = { answers:{}, current:0, unlocked:[0], checks:{}, first:{}, name:'', hl:{},
+               startedAt:'', startedMs:0, activeSec:0 };
+
+/* ---------- build DOM ---------- */
+const tabsEl = document.getElementById('tabs'), panelsEl = document.getElementById('panels');
+const norm = s => String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?"()]/g,'').replace(/\s+/g,' ').trim();
+const words = s => (String(s||'').trim().match(/[^\s]+/g)||[]).length;
+
+DATA.tasks.forEach((t, ti) => {
+  const b = document.createElement('button');
+  b.textContent = t.label; b.dataset.i = ti;
+  b.onclick = () => show(ti);
+  tabsEl.appendChild(b);
+
+  const p = document.createElement('div');
+  p.className = 'panel'; p.id = 'panel' + ti; p.style.display = 'none';
+  let h = '<h2>' + t.title + (t.new ? '<span class="tag-new">BÀI MỚI</span>' : '') + '</h2>';
+  h += '<div class="mins">Thời gian gợi ý: ' + t.minutes + ' phút</div>';
+  if (t.intro && t.layout !== 'split') h += '<p class="intro">' + t.intro + '</p>';
+  if (t.passage) {
+    const body = t.passage_pre
+      ? t.passage.split('\n').map(x => '<p>' + x + '</p>').join('')
+      : '<p>' + t.passage + '</p>';
+    h += '<div class="passage"><div class="pt">' + (t.passage_title||'') + '</div>' + body + '</div>';
+  }
+  if (t.model) h += '<div class="passage"><div class="pt">MODEL ANSWER</div>' + t.model.map(x => '<p>' + x + '</p>').join('') + '</div>';
+  if (t.wordbox) h += '<div class="wordbox">' + t.wordbox.map(w => '<span>' + w + '</span>').join('') + '</div>';
+  if (t.note && t.layout !== 'split') h += '<div class="note">' + t.note + '</div>';
+
+  if (t.kind === 'vocab') {
+    h += '<table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>' +
+      ['','Từ / Cụm từ','Loại','IPA','Nghĩa','Ví dụ & collocation'].map(x =>
+        '<th style="background:#08397A;color:#fff;padding:7px;text-align:left">' + x + '</th>').join('') + '</tr></thead><tbody>';
+    t.vocab.forEach((v, i) => {
+      h += '<tr>' + '<td style="border:1px solid #CBD5E1;padding:6px;text-align:center">' +
+        '<input type="checkbox" class="ans" data-k="' + t.id + '_v' + i + '"></td>' +
+        v.map(c => '<td style="border:1px solid #CBD5E1;padding:6px">' + c + '</td>').join('') + '</tr>';
+    });
+    h += '</tbody></table>';
+  } else if (t.layout === 'split') {
+    const L = [], R = [];
+    t.items.forEach((it, i) => { (it.side === 'right' ? R : L).push([it, i]); });
+    const cell = (arr, side) => arr.map(([it, i]) => {
+      const k = t.id + '_' + i;
+      return '<h4>' + it.q + '</h4><textarea class="ans" data-k="' + k + '" rows="' + (it.rows||6) +
+        '" placeholder="' + (side === 'right' ? 'Viết bài luận của em ở đây…' : 'Ghi nhanh ý tưởng, dàn ý, từ vựng định dùng…') +
+        '"></textarea><div class="wc" id="wc_' + k + '"></div>';
+    }).join('');
+    h += '<div class="split"><div class="left"><div class="pt" style="font-weight:700;color:#08397A;font-size:14px;letter-spacing:.04em;margin-bottom:6px">ĐỀ BÀI</div>' +
+      '<div class="prompt">' + (t.intro||'') + '</div>' +
+      (t.note ? '<div class="note">' + t.note + '</div>' : '') +
+      cell(L, 'left') + '</div><div class="right">' + cell(R, 'right') + '</div></div>';
+  } else {
+    t.items.forEach((it, i) => {
+      const k = t.id + '_' + i;
+      h += '<div class="item"><div class="q"><span class="n">' + (i+1) + '.</span> ' + it.q + '</div>';
+      if (it.type === 'select') {
+        h += '<select class="ans" data-k="' + k + '"><option value="">-- chọn --</option>' +
+          it.options.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select>';
+      } else if (it.type === 'fill') {
+        h += '<input class="ans" data-k="' + k + '" placeholder="Viết câu trả lời…">';
+      } else if (it.type === 'opinion') {
+        h += '<div class="radios">' + it.options.map(o =>
+          '<label><input type="radio" class="ans" name="' + k + '" data-k="' + k + '" value="' + o[0] + '"> ' + o[1] + '</label>').join('') + '</div>';
+      } else {
+        h += '<textarea class="ans" data-k="' + k + '" rows="' + (it.rows||4) +
+          '" placeholder="Viết câu trả lời của em…"></textarea><div class="wc" id="wc_' + k + '"></div>';
+      }
+      if (it.hint) h += '<div class="hint" id="hint_' + k + '">Gợi ý: ' + it.hint + '</div>';
+      h += '</div>';
+    });
+  }
+  h += '<div class="actions"><button class="main" data-check="' + ti + '">Kiểm tra</button>' +
+       '<span style="color:#64748B;font-size:14px">Làm đúng từ 70% trở lên để mở phần tiếp theo.</span></div>' +
+       '<div class="result" id="res' + ti + '"></div>';
+  p.innerHTML = h;
+  panelsEl.appendChild(p);
+});
+
+/* ---------- logic ---------- */
+function getVal(k){
+  const el = document.querySelector('[data-k="' + k + '"]');
+  if (!el) return '';
+  if (el.type === 'checkbox') return el.checked ? '1' : '';
+  if (el.type === 'radio') { const c = document.querySelector('[data-k="' + k + '"]:checked'); return c ? c.value : ''; }
+  return el.value;
+}
+function setVal(k, v){
+  const els = document.querySelectorAll('[data-k="' + k + '"]');
+  els.forEach(el => {
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = (el.value === v);
+    else el.value = v;
+  });
+}
+function judge(it, v){
+  if (it.type === 'free') return words(v) >= (it.minWords || 1);
+  if (it.type === 'opinion') return v !== '';
+  if (it.type === 'select') return v === it.answer;
+  const n = norm(v);
+  if (!n) return false;
+  return it.answers.some(a => { const an = norm(a); return n === an || n.indexOf(an) >= 0; });
+}
+function check(ti){
+  const t = DATA.tasks[ti];
+  const res = document.getElementById('res' + ti);
+  state.checks[t.id] = (state.checks[t.id] || 0) + 1;
+  if (t.kind === 'vocab') {
+    const total = t.vocab.length;
+    let done = 0;
+    t.vocab.forEach((v,i) => { if (getVal(t.id + '_v' + i)) done++; });
+    const pct = Math.round(done/total*100);
+    res.className = 'result show ' + (pct >= 70 ? 'good' : 'bad');
+    res.textContent = pct >= 70 ? ('Đã học xong ' + done + '/' + total + ' từ. Mở được phần tiếp theo.')
+                                : ('Mới tick ' + done + '/' + total + ' từ. Học đủ ít nhất 70% rồi quay lại nhé.');
+    if (state.first[t.id] === undefined) state.first[t.id] = pct;
+    if (pct >= 70) unlock(ti+1);
+    save(); paintTabs(); return;
+  }
+  let ok = 0;
+  t.items.forEach((it,i) => {
+    const k = t.id + '_' + i, v = getVal(k), good = judge(it, v);
+    if (good) ok++;
+    document.querySelectorAll('[data-k="' + k + '"]').forEach(el => {
+      if (el.type === 'radio') return;
+      el.classList.remove('wrong','ok');
+      el.classList.add(good ? 'ok' : 'wrong');
+    });
+    const hint = document.getElementById('hint_' + k);
+    if (hint) hint.classList.toggle('show', !good);
+  });
+  const total = t.items.length, pct = Math.round(ok/total*100);
+  if (state.first[t.id] === undefined) state.first[t.id] = pct;
+  res.className = 'result show ' + (pct >= 70 ? 'good' : 'bad');
+  res.textContent = pct >= 70
+    ? ('Tốt lắm — đúng ' + ok + '/' + total + ' (' + pct + '%). Em đã mở được phần tiếp theo.')
+    : ('Đúng ' + ok + '/' + total + ' (' + pct + '%). Những ô viền đỏ là chỗ cần sửa — đọc lại bài rồi làm lại, đủ 70% sẽ mở phần sau. (Phần tự viết chỉ cần viết đủ ý và đủ độ dài.)');
+  if (pct >= 70) unlock(ti+1);
+  save(); paintTabs();
+}
+function unlock(i){ if (i < DATA.tasks.length && state.unlocked.indexOf(i) < 0) state.unlocked.push(i); }
+function show(ti){
+  if (!PREVIEW && state.unlocked.indexOf(ti) < 0) return;
+  state.current = ti;
+  DATA.tasks.forEach((t,i) => document.getElementById('panel'+i).style.display = (i===ti?'block':'none'));
+  paintTabs(); save();
+  window.scrollTo({top: document.getElementById('tabs').offsetTop - 10, behavior:'smooth'});
+}
+function paintTabs(){
+  [...tabsEl.children].forEach((b,i) => {
+    const t = DATA.tasks[i];
+    b.classList.toggle('on', i === state.current);
+    b.classList.toggle('done', (state.first[t.id]||0) >= 70);
+    b.disabled = !PREVIEW && state.unlocked.indexOf(i) < 0;
+  });
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) check(+c.dataset.check);
+});
+
+/* ---------- autosave ---------- */
+function collect(){
+  state.answers = {};
+  document.querySelectorAll('.ans[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.type === 'radio') { if (el.checked) state.answers[k] = el.value; }
+    else if (el.type === 'checkbox') state.answers[k] = el.checked ? '1' : '';
+    else state.answers[k] = el.value;
+  });
+  state.name = document.getElementById('sname').value;
+  state.hl = {};
+  document.querySelectorAll('.passage, .note, .wordbox').forEach((el,i) => { state.hl['p'+i] = el.innerHTML; });
+}
+function save(){
+  if (TEACHER_MODE) return;
+  collect();
+  try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch(e){}
+  const d = new Date();
+  document.getElementById('savedAt').textContent =
+    ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+  const el = document.getElementById('elapsed');
+  if (el) el.textContent = Math.floor((state.activeSec||0)/60) + ' phút';
+}
+function load(){
+  if (TEACHER_MODE) return;
+  let raw = null;
+  try { raw = localStorage.getItem(SKEY); } catch(e){}
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    state = Object.assign(state, s);
+    Object.keys(s.answers||{}).forEach(k => setVal(k, s.answers[k]));
+    document.getElementById('sname').value = s.name || '';
+    const els = document.querySelectorAll('.passage, .note, .wordbox');
+    Object.keys(s.hl||{}).forEach(k => { const i = +k.slice(1); if (els[i]) els[i].innerHTML = s.hl[k]; });
+  } catch(e){}
+}
+document.addEventListener('input', e => { if (e.target.closest('.wrap')) { countWords(e.target); save(); } });
+document.addEventListener('change', e => { if (e.target.closest('.wrap')) save(); });
+function countWords(el){
+  if (el.tagName !== 'TEXTAREA') return;
+  const wc = document.getElementById('wc_' + el.dataset.k);
+  if (wc) wc.textContent = words(el.value) + ' từ';
+}
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Xoá toàn bộ bài đang làm và bắt đầu lại từ đầu?')) return;
+  try { localStorage.removeItem(SKEY); } catch(e){}
+  location.reload();
+};
+
+/* ---------- highlight ---------- */
+const menu = document.getElementById('hlmenu');
+let hlRange = null;
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('input, textarea, select')) return;
+  const zone = e.target.closest('.passage, .note, .wordbox, .q, .intro');
+  if (!zone) return;
+  e.preventDefault();
+  const sel = window.getSelection();
+  if (sel.isCollapsed) {
+    const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (r) { const n = r.startContainer; if (n.nodeType === 3) {
+      const txt = n.textContent; let a = r.startOffset, b = r.startOffset;
+      while (a > 0 && /[\w'-]/.test(txt[a-1])) a--;
+      while (b < txt.length && /[\w'-]/.test(txt[b])) b++;
+      const rr = document.createRange(); rr.setStart(n, a); rr.setEnd(n, b);
+      sel.removeAllRanges(); sel.addRange(rr);
+    }}
+  }
+  hlRange = sel.rangeCount ? sel.getRangeAt(0) : null;
+  if (!hlRange || hlRange.collapsed) return;
+  menu.style.display = 'block';
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
+  menu.style.top  = Math.min(e.clientY, window.innerHeight - 160) + 'px';
+});
+document.addEventListener('click', () => { menu.style.display = 'none'; });
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !hlRange) return;
+  const c = b.dataset.c;
+  if (c === 'none') {
+    const anc = hlRange.commonAncestorContainer;
+    const root = (anc.nodeType === 1 ? anc : anc.parentNode).closest('.passage, .note, .wordbox, .q, .intro');
+    if (root) root.querySelectorAll('mark').forEach(m => {
+      if (hlRange.intersectsNode(m)) m.replaceWith(document.createTextNode(m.textContent));
+    });
+  } else {
+    const m = document.createElement('mark'); m.className = c;
+    try { m.appendChild(hlRange.extractContents()); hlRange.insertNode(m); } catch(err){}
+  }
+  window.getSelection().removeAllRanges();
+  menu.style.display = 'none';
+  save();
+});
+
+/* ---------- đồng hồ làm bài ---------- */
+function two(n){ return ('0'+n).slice(-2); }
+function stamp(d){ return two(d.getDate())+'/'+two(d.getMonth()+1)+'/'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds()); }
+function hms(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s2 = sec%60;
+  return (h ? h + ' giờ ' : '') + m + ' phút ' + s2 + ' giây';
+}
+if (!state.startedMs) { const d0 = new Date(); state.startedMs = d0.getTime(); state.startedAt = stamp(d0); }
+setInterval(() => {
+  if (document.visibilityState === 'visible') { state.activeSec += 5; save(); }
+}, 5000);
+function clockInfo(){
+  const now = new Date();
+  return { submittedAt: stamp(now), startedAt: state.startedAt,
+           timeSpent: hms(state.activeSec) + ' (ngồi làm) / ' + hms((now.getTime() - state.startedMs)/1000) + ' (từ lúc mở bài)' };
+}
+
+/* ---------- submit ---------- */
+function buildPayload(){
+  const name = (document.getElementById('sname').value || '').trim() || 'Chưa điền tên';
+  const items = [], pdfItems = [], secs = [];
+  DATA.tasks.forEach(t => {
+    if (t.kind === 'vocab') {
+      let done = 0; t.vocab.forEach((v,i) => { if (getVal(t.id+'_v'+i)) done++; });
+      secs.push(t.label + ': ' + done + '/' + t.vocab.length + ' từ');
+      pdfItems.push({ part: t.label, question: 'Số từ đã học thuộc', studentAnswer: done + '/' + t.vocab.length,
+                      correctAnswer: '', isCorrect: done >= t.vocab.length*0.7, behavior: '' });
+      return;
+    }
+    let ok = 0;
+    t.items.forEach((it,i) => {
+      const k = t.id + '_' + i, v = getVal(k), good = judge(it, v);
+      if (good) ok++;
+      let shown = v;
+      if (it.type === 'select' || it.type === 'opinion') {
+        const o = (it.options||[]).find(x => x[0] === v); shown = o ? o[1] : v;
+      }
+      const row = { part: t.label + ' - Câu ' + (i+1), question: String(it.q).replace(/<[^>]+>/g,''),
+                    studentAnswer: shown, correctAnswer: '', isCorrect: good,
+                    pillar: it.type === 'free' ? 'Tự viết' : '', behavior: '' };
+      pdfItems.push(row);
+      if (!good) items.push(row);
+    });
+    secs.push(t.label + ': ' + ok + '/' + t.items.length + (state.first[t.id] !== undefined ? ' (lần đầu ' + state.first[t.id] + '%)' : ''));
+  });
+  const totalItems = pdfItems.length, okItems = pdfItems.filter(x => x.isCorrect).length;
+  const checks = Object.keys(state.checks).map(k => k + ':' + state.checks[k]).join(' ');
+  const clk = clockInfo();
+  return {
+    studentName: name,
+    lessonTitle: DATA.lesson,
+    exerciseType: DATA.kind + ' Writing',
+    totalScore: okItems + '/' + totalItems + ' (' + Math.round(okItems/totalItems*100) + '%)',
+    sectionSummary: secs.join(' | '),
+    behaviorSummary: 'Số lần bấm Kiểm tra — ' + checks,
+    submittedAt: clk.submittedAt,
+    startedAt: clk.startedAt,
+    timeSpent: clk.timeSpent,
+    items: items, pdfItems: pdfItems
+  };
+}
+document.getElementById('btnSubmit').onclick = async () => {
+  const st = document.getElementById('subStatus');
+  if (!document.getElementById('sname').value.trim()) { alert('Em điền họ tên vào ô đầu trang trước khi nộp nhé.'); return; }
+  if (PREVIEW) { st.textContent = 'Bản xem thử — không gửi bài lên Drive.'; return; }
+  st.textContent = 'Đang tạo file và gửi lên Drive…';
+  try {
+    const r = await fetch(ENDPOINT, { method:'POST', body: JSON.stringify(buildPayload()),
+      headers: { 'Content-Type':'text/plain;charset=utf-8' } });
+    const j = await r.json();
+    if (j.pdfUrl) {
+      document.getElementById('driveLink').value = j.pdfUrl;
+      document.getElementById('linkbox').classList.add('show');
+      st.textContent = 'Đã nộp xong.';
+    } else {
+      st.textContent = 'Đã gửi nhưng chưa lấy được link. Em báo thầy giúp nhé.';
+    }
+  } catch (err) {
+    st.textContent = 'Không gửi được (kiểm tra mạng rồi bấm lại). Lỗi: ' + err.message;
+  }
+};
+document.getElementById('btnCopy').onclick = () => {
+  const i = document.getElementById('driveLink'); i.select();
+  navigator.clipboard.writeText(i.value).then(() => alert('Đã copy link. Dán vào tab ' + SHEET_TAB + ' trên sheet nhé.'));
+};
+
+/* ---------- init ---------- */
+load();
+if (PREVIEW) DATA.tasks.forEach((t,i) => unlock(i));
+document.querySelectorAll('textarea.ans').forEach(countWords);
+show(Math.min(state.current||0, DATA.tasks.length-1));
+save();
+</script></body></html>
