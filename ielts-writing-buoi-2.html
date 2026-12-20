@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Writing · Buổi 2 · Ranh giới câu · Bài bổ trợ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#08397A;--gold:#FFBD59;--ink:#0F172A;--mut:#475569;--line:#CBD5E1;--bg:#F8FAFC;--ok:#16A34A;--okbg:#DCFCE7;--bad:#DC2626;--badbg:#FEE2E2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Source Sans Pro','Source Sans 3',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 90px}
+header.top{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+header.top h1{margin:0 0 4px;font-size:25px;line-height:1.25;color:var(--navy)}
+header.top .sub{color:var(--mut);margin:0}
+.how{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin-bottom:14px;font-size:15.5px}
+.how b.t{color:var(--navy)}
+.how ul{margin:6px 0 0;padding-left:20px}
+.how li{margin:2px 0}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.tb{flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tb.ok:not(.cur)::after{content:"✓";color:var(--ok)}
+.tb.lk{color:#94A3B8;background:#EEF2F7;cursor:not-allowed}
+.tb svg{width:14px;height:14px}
+section.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 18px 22px}
+section.panel>h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+.panel p{margin:8px 0}
+.panel ul,.panel ol{margin:6px 0 10px;padding-left:22px}
+.panel li{margin:3px 0}
+code{background:#F1F5F9;border:1px solid #E2E8F0;border-radius:4px;padding:1px 5px;font-family:'Source Sans Pro','Source Sans 3',monospace;font-size:.95em;color:#0B3B7A}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px}
+td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+tr:nth-child(even) td{background:#F8FAFC}
+.note{color:var(--mut);font-style:italic}
+.item{border-top:1px solid #E2E8F0;padding:10px 0}
+.item:first-of-type{border-top:0}
+.q{font-size:17.5px}
+.q .n{font-weight:700;color:var(--navy);margin-right:4px}
+.wrong{background:#FEF3C7;border-radius:4px;padding:0 3px;font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#0B3B7A;background:#E0ECFF;border-radius:999px;padding:1px 9px;margin-right:6px}
+.frame{margin:6px 0 4px;font-size:15.5px;color:var(--mut)}
+input.t,textarea.t{width:100%;font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;background:#fff;color:var(--ink)}
+textarea.t{resize:vertical;min-height:70px}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(8,57,122,.12)}
+input.t:disabled,textarea.t:disabled{background:#F1F5F9;color:#334155}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 20px;cursor:pointer;background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:#3B2A00}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.opt,.tfb,.colb{font:inherit;font-size:16.5px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.opt.on,.tfb.on,.colb.on{border-color:var(--navy);background:#E8F0FD;font-weight:600}
+.opt:disabled,.tfb:disabled,.colb:disabled{cursor:default}
+.opt.bad.on,.tfb.bad.on,.colb.bad.on{border-color:var(--bad);background:var(--badbg)}
+.opt.good.on,.tfb.good.on,.colb.good.on{border-color:var(--ok);background:var(--okbg)}
+.tfrow,.colrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tfb{min-width:96px;text-align:center}
+.fb{margin-top:6px;font-size:15.5px}
+.fb.ok{color:var(--ok);font-weight:700}
+.fb.bad{color:var(--bad);font-weight:700}
+.fb .hint{display:block;color:#92400E;font-weight:400;background:#FEF3C7;border-radius:6px;padding:4px 8px;margin-top:4px}
+.fb .ans{display:block;color:#0F172A;font-weight:400;background:#F1F5F9;border-radius:6px;padding:4px 8px;margin-top:4px}
+.passage{font-size:18px;background:#F8FAFC;border-left:4px solid var(--gold);padding:10px 14px;border-radius:6px}
+.tok{cursor:pointer;border-radius:3px}
+.tok:hover{background:#E2E8F0}
+.tok.on{background:#BFDBFE;text-decoration:underline;text-decoration-thickness:2px}
+.tok.good{background:var(--okbg)}
+.tok.bad{background:var(--badbg)}
+.tok.cn{font-weight:700}
+.sortw{font-weight:700;color:var(--navy);display:inline-block;min-width:150px}
+.res{margin-top:12px;padding:10px 14px;border-radius:8px;font-weight:600}
+.res.pass{background:var(--okbg);color:#166534}
+.res.fail{background:#FEF3C7;color:#92400E}
+.wc{font-size:14.5px;color:var(--mut);margin-top:4px}
+.wc.okc{color:var(--ok);font-weight:700}
+.wc.warn{color:#B45309;font-weight:700}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--navy)}
+.submit{margin-top:18px;border:2px solid var(--gold);border-radius:10px;padding:14px 16px;background:#FFFBEB}
+.submit h3{margin:0 0 6px;color:var(--navy);font-size:19px}
+.remind{font-weight:700;color:#7C2D12;background:#FFEDD5;border-radius:8px;padding:8px 12px;margin:10px 0}
+.miss{font-size:15px;color:#92400E;margin:8px 0}
+.miss li{margin:1px 0}
+.donebox{border:2px solid var(--ok);background:var(--okbg);border-radius:10px;padding:12px 16px;margin-top:14px}
+.donebox a{color:#0B3B7A;font-weight:700;word-break:break-all}
+.errbox{border:2px solid var(--bad);background:var(--badbg);border-radius:10px;padding:10px 14px;margin-top:10px;color:#7F1D1D}
+.grp{margin:14px 0 4px;font-weight:700;color:var(--navy);font-size:18px}
+.hint2{color:var(--mut);font-size:15px}
+.savebar{position:fixed;left:10px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13.5px;color:var(--mut);display:flex;gap:10px;align-items:center;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.savebar button{font:inherit;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--navy)}
+mark.m{background:transparent;border-radius:3px;padding:0}
+mark.m.c1{background:#FDE68A}
+mark.m.c2{background:#BBF7D0}
+mark.m.c3{background:#FBCFE8}
+#hlmenu,#hlbar{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(15,23,42,.18);padding:6px 8px;display:none;gap:8px;align-items:center;font-size:14px}
+#hlmenu.show,#hlbar.show{display:flex}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94A3B8;cursor:pointer;padding:0}
+.dot.c1{background:#FDE68A}.dot.c2{background:#BBF7D0}.dot.c3{background:#FBCFE8}
+.hlx{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--navy)}
+@media (max-width:560px){body{font-size:16.5px}header.top h1{font-size:22px}.panel{padding:14px}.sortw{min-width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top hl" id="hdr"></header>
+  <div class="how hl" id="how"></div>
+  <nav class="tabs" id="nav"></nav>
+  <section class="panel" id="panel"></section>
+</div>
+<div class="savebar"><span id="savetxt">Bài tự động lưu nháp</span><button id="resetall" type="button">↺ Làm lại từ đầu</button></div>
+<div id="hlmenu"><button class="dot c1" data-c="1" title="Vàng" aria-label="Vàng"></button><button class="dot c2" data-c="2" title="Xanh lá" aria-label="Xanh lá"></button><button class="dot c3" data-c="3" title="Hồng" aria-label="Hồng"></button><button class="hlx" data-c="0">Bỏ highlight</button></div>
+<div id="hlbar"><button class="dot c1" data-c="1" aria-label="Vàng"></button><button class="dot c2" data-c="2" aria-label="Xanh lá"></button><button class="dot c3" data-c="3" aria-label="Hồng"></button><button class="hlx" data-c="0">Bỏ</button></div>
+<script id="data" type="application/json">{"pageTitle": "IELTS Writing · Buổi 2 · Ranh giới câu · Bài bổ trợ", "lessonTitle": "IELTS Writing · Buổi 2 · Ranh giới câu", "title": "Buổi 2: Ranh giới câu", "sub": "20–30 phút · Hôm nay em chỉ nhìn vào <b>dấu chấm và dấu phẩy<\/b>.", "tabs": [{"id": "kd", "label": "Khởi động", "title": "Khởi động (5 phút)", "blocks": [{"t": "write", "intro": "<p>Sửa 2 câu:<\/p>", "items": [{"q": "The long school day <b>is make<\/b> students very tired."}, {"q": "Many parents <b>they worry<\/b> about this problem."}]}]}, {"id": "loi", "label": "Nhìn lại lỗi", "title": "Nhìn lại lỗi của em", "blocks": [{"t": "html", "html": "<p>Em đã làm tốt: em biết đặt dấu phẩy sau từ nối đầu câu (<i>Firstly, In addition,<\/i>). Giờ nhìn 3 chỗ trong bài của em (các lỗi nhỏ khác đã được sửa sẵn):<\/p><div class=\"tw\"><table><thead><tr><th>Câu em đã viết<\/th><th>Vì sao chưa đúng<\/th><th>Câu đúng<\/th><\/tr><\/thead><tbody><tr><td>…support better academic performance<b>,<\/b> for example, swimming helps…<\/td><td>Trước <i>for example<\/i> phải là dấu chấm. Dấu phẩy không nối được hai câu hoàn chỉnh.<\/td><td>…support better academic performance<b>. For example,<\/b> swimming helps…<\/td><\/tr><tr><td>you have a high salary<b>,<\/b> you are like a person…<\/td><td>Hai câu hoàn chỉnh bị nối chỉ bằng dấu phẩy. Cần thêm từ nối.<\/td><td>You have a high salary<b>, so<\/b> you are like a person…<\/td><\/tr><tr><td>If a student wants to build a strong figure<b>.<\/b> develop muscles they must…<\/td><td>Câu bị ngắt ở giữa. <i>If…<\/i> chưa có kết quả, nên \"develop muscles they must…\" không đứng riêng được.<\/td><td>If a student wants to build a strong figure <b>and<\/b> develop muscles<b>,<\/b> they must…<\/td><\/tr><\/tbody><\/table><\/div>"}]}, {"id": "quytac", "label": "Quy tắc", "title": "Quy tắc cần nhớ", "blocks": [{"t": "html", "html": "<p><b>Hai câu hoàn chỉnh KHÔNG được nối bằng dấu phẩy.<\/b> Khi có hai nhóm \"chủ ngữ + động từ\" đứng cạnh nhau, em có 3 cách:<\/p><ol><li><b>Dấu chấm:<\/b> <code>S + V. S + V.<\/code><\/li><li><b>Dấu phẩy + so / and / but:<\/b> <code>S + V, so S + V.<\/code><\/li><li><b>Because / If / When:<\/b> <code>Because S + V, S + V.<\/code><\/li><\/ol><p>Nhớ thêm: trước <b>For example<\/b> luôn là <b>dấu chấm<\/b>.<\/p><div class=\"tw\"><table><thead><tr><th>Thói quen tiếng Việt (gây sai)<\/th><th>Quy tắc tiếng Anh<\/th><\/tr><\/thead><tbody><tr><td>Nối câu dài bằng dấu phẩy: \"Lương cao, bạn giống người có tất cả\"<\/td><td>Phải có từ nối: <b>You have a high salary, so you feel rich.<\/b><\/td><\/tr><tr><td>\"ví dụ,\" viết giữa câu<\/td><td><b>. For example,<\/b> mở một câu MỚI<\/td><\/tr><\/tbody><\/table><\/div>"}]}, {"id": "b1", "label": "Bài 1", "title": "Bài 1: Nhận diện", "blocks": [{"t": "tf", "intro": "<p class=\"note\">(Các câu đã được chỉnh sẵn mọi lỗi khác để em chỉ nhìn vào dấu câu.)<\/p><p>Chọn ✓ nếu đúng, ✗ nếu sai dấu câu.<\/p>", "items": [{"q": "Sport helps students stay healthy, for example, swimming makes the body strong.", "a": 0}, {"q": "Many students sit all day, so they often feel tired.", "a": 1}, {"q": "If a student wants to build strong muscles. He must train every week.", "a": 0}, {"q": "Students need exercise because it reduces stress.", "a": 1}, {"q": "The school day is very long, the students have no time for sport.", "a": 0}]}], "hint": "Hai bên dấu phẩy có phải 2 câu hoàn chỉnh không? Nếu có, thêm so/and/but hoặc đổi thành dấu chấm. Trước For example luôn là dấu chấm."}, {"id": "b2", "label": "Bài 2", "title": "Bài 2: Thực hành có kiểm soát", "blocks": [{"t": "fix", "intro": "<p class=\"note\">(Mỗi câu có đúng 1 lỗi ở phần in đậm.)<\/p><p>Sửa lại phần in đậm.<\/p>", "items": [{"pre": "Running is good for the heart", "bold": ", for example,", "post": " it helps people breathe better.", "acc": [". for example,"]}, {"pre": "Children eat a lot of fast food", "bold": ",", "post": " they gain weight quickly.", "acc": [", so", ", and", "."]}, {"pre": "Some students love sport", "bold": ", some", "post": " students hate it.", "acc": [", but some", ", while some", ", and some", ". some"]}, {"pre": "My school has a big playground", "bold": ". Because", "post": " students need space to run.", "acc": ["because", ", because"]}, {"pre": "Sport lessons are important", "bold": ", they", "post": " teach teamwork to young people.", "acc": [", and they", ", because they", ", as they", ". they"]}]}], "hint": "Hai bên dấu phẩy có phải 2 câu hoàn chỉnh không? Nếu có, thêm so/and/but hoặc đổi thành dấu chấm. Trước For example luôn là dấu chấm."}, {"id": "b3", "label": "Bài 3", "title": "Bài 3: Có khung gợi ý", "blocks": [{"t": "write", "intro": "", "items": [{"tag": "Câu từ bài của em", "q": "<i>\"Sport lessons support better academic performance, for example, students concentrate better in class.\"<\/i>", "frame": "<code>S + V + O. For example, + S + V + O.<\/code>", "rows": 3}, {"tag": "Câu từ bài của em", "q": "<i>\"you have a high salary, you feel like a rich person\"<\/i>", "frame": "<code>S + V + O, so + S + V + O.<\/code>"}, {"tag": "Câu từ bài của em", "q": "<i>\"If a student wants to build a strong figure. develop muscles they must train hard.\"<\/i>", "frame": "<code>If + S + V + O and + V + O, + S + must + V.<\/code>", "rows": 3}, {"tag": "Câu luyện mở rộng cùng mẫu lỗi", "q": "<i>\"Many teenagers play games all night, they are tired at school.\"<\/i>", "frame": "<code>Because + S + V + O, + S + is/are + adjective.<\/code>"}]}]}, {"id": "b4", "label": "Bài 4", "title": "Bài 4: Viết đoạn (nộp cho thầy)", "blocks": [{"t": "html", "html": "<p><b>Đề:<\/b> <i>Some people say that schools should give students more time for exercise.<\/i><\/p><p>Viết <b>1 đoạn thân bài 60–80 từ (4–5 câu)<\/b> về <b>lợi ích của việc có nhiều giờ thể dục hơn ở trường<\/b>.<\/p><p>Ý cho sẵn:<\/p><ul><li>Học sinh ngồi quá lâu → đau lưng, mỏi mắt<\/li><li>Tập thể dục giúp bớt căng thẳng, học tập trung hơn<\/li><li>Trường có sân rộng → tập ở trường dễ hơn tập ở nhà<\/li><\/ul><p>Bắt buộc: có <b>ít nhất 1 câu<\/b> bắt đầu bằng <b>For example,<\/b> và <b>ít nhất 1 câu<\/b> dùng <b>so<\/b> hoặc <b>because<\/b>.<\/p>"}, {"t": "para", "items": [{"label": "", "min": 60, "max": 80, "rows": 9}]}], "checklist": ["Em đã đọc từng dấu phẩy và hỏi: <i>hai bên dấu phẩy có phải 2 câu hoàn chỉnh không?<\/i> Nếu có, em đã thêm <b>so/and/but<\/b> hoặc đổi thành dấu chấm.", "Trước <b>For example<\/b> là <b>dấu chấm<\/b>.", "Không có nhóm chữ nào đứng một mình mà thiếu chủ ngữ hoặc động từ."], "prompt": "Đề: Some people say that schools should give students more time for exercise. Bắt buộc: có ít nhất 1 câu bắt đầu bằng For example, và ít nhất 1 câu dùng so hoặc because."}]}</script>
+<script>
+(function(){
+'use strict';
+var D=JSON.parse(document.getElementById('data').textContent);
+var KEY='bt-draft:'+location.pathname;
+var WEBHOOK='https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec';
+var LOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function plain(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim();}
+function $(s){return document.querySelector(s);}
+function fresh(){return {v:1,started:null,active:0,last:0,cur:0,done:{},it:{},ck:{},name:'',sub:null,hl:[],saved:null,chk:{}};}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return null;var o=JSON.parse(r);return (o&&o.v===1)?o:null;}catch(e){return null;}}
+var S=load()||fresh();
+var tmr=null;
+function save(){clearTimeout(tmr);tmr=setTimeout(saveNow,200);}
+function saveNow(){clearTimeout(tmr);try{S.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}showSaved();}
+function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function showSaved(){$('#savetxt').textContent=S.saved?('Đã tự động lưu lúc '+hhmm(S.saved)):'Bài tự động lưu nháp';}
+function touch(){var n=Date.now();if(!S.started)S.started=n;S.last=n;}
+setInterval(function(){if(document.visibilityState==='visible'&&S.started&&!S.sub&&Date.now()-S.last<180000){S.active++;if(S.active%10===0)saveNow();}},1000);
+function RO(){return !!S.sub;}
+function tabs(){return D.tabs;}
+function unlocked(i){return D.preview||i===0||!!S.done[D.tabs[i-1].id];}
+function st(k){return S.it[k]||(S.it[k]={v:'',t:0,h:0,ok:false,rev:false,ft:null,chk:null,blank:false});}
+
+/* ---------- chuẩn hóa & chấm ---------- */
+function norm(s){return String(s).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').replace(/\s+([,.;!?])/g,'$1').trim();}
+function normFull(s){return norm(s).replace(/[.]+$/,'').trim();}
+function fixOk(it,val){
+  var v=norm(val);if(!v)return false;
+  var vf=normFull(val);
+  for(var i=0;i<it.acc.length;i++){
+    var a=it.acc[i];
+    if(norm(a)===v)return true;
+    var f1=normFull(it.pre+a+it.post),f2=normFull(it.pre+' '+a+it.post);
+    if(vf===f1||vf===f2)return true;
+  }
+  return false;
+}
+function isOk(x,val){
+  if(x.type==='fix')return fixOk(x.it,val);
+  return String(val)===String(x.it.a);
+}
+function autoItems(tab){
+  var out=[];
+  tab.blocks.forEach(function(b,bi){
+    if(b.t==='tf'||b.t==='sort'||b.t==='mcq'||b.t==='fix'){
+      b.items.forEach(function(it,i){out.push({tab:tab,b:b,bi:bi,i:i,it:it,k:tab.id+'.'+bi+'.'+i,type:b.t});});
+    }else if(b.t==='pick'){out.push({tab:tab,b:b,bi:bi,k:tab.id+'.'+bi,type:'pick'});}
+  });
+  return out;
+}
+function writeItems(tab){
+  var out=[];
+  tab.blocks.forEach(function(b,bi){if(b.t==='write')b.items.forEach(function(it,i){out.push({tab:tab,b:b,bi:bi,i:i,it:it,k:tab.id+'.'+bi+'.'+i});});});
+  return out;
+}
+function paraItems(tab){
+  var out=[];
+  tab.blocks.forEach(function(b,bi){if(b.t==='para')b.items.forEach(function(it,j){out.push({tab:tab,b:b,bi:bi,j:j,it:it,k:tab.id+'.p.'+j});});});
+  return out;
+}
+function kind(tab){
+  if(paraItems(tab).length)return 'final';
+  if(autoItems(tab).length)return 'auto';
+  if(writeItems(tab).length)return 'write';
+  return 'read';
+}
+function score(tab){
+  var num=0,den=0;
+  autoItems(tab).forEach(function(x){
+    var s=st(x.k);
+    if(x.type==='pick'){den+=3+(s.fp||0);num+=s.rev?0:(s.hits||0);}
+    else{den++;if(s.ok)num++;}
+  });
+  return {num:num,den:den,pct:den?num/den:0};
+}
+function words(s){var m=String(s).match(/[A-Za-z0-9\u00C0-\u1EF9']+/g);return m?m.length:0;}
+
+/* ---------- kiểm tra ---------- */
+function checkTab(tab){
+  autoItems(tab).forEach(function(x){
+    var s=st(x.k);
+    if(x.type==='pick'){
+      if(s.ok||s.rev)return;
+      var sel=s.sel||[];if(!sel.length){s.blank=true;return;}s.blank=false;
+      var tg=x.b.targets,hits=0,inT={};
+      tg.forEach(function(g){var all=g.every(function(i){return sel.indexOf(i)>=0;});if(all)hits++;g.forEach(function(i){inT[i]=1;});});
+      var fp=sel.filter(function(i){return !inT[i];}).length;
+      s.hits=hits;s.fp=fp;s.chk=sel.slice();
+      var ok=(hits===tg.length&&fp===0);
+      if(s.ft===null)s.ft=ok;
+      if(ok)s.ok=true;else{s.t++;s.h++;if(s.t>4){s.rev=true;s.sel=[].concat.apply([],tg);}}
+      return;
+    }
+    if(s.ok||s.rev)return;
+    if(s.v===''||s.v==null||!String(s.v).trim()){s.blank=true;return;}
+    s.blank=false;s.chk=s.v;
+    var ok2=isOk(x,s.v);
+    if(s.ft===null)s.ft=ok2;
+    if(ok2)s.ok=true;else{s.t++;s.h++;if(s.t>4)s.rev=true;}
+  });
+  var sc=score(tab);
+  S.chk[tab.id]=(S.chk[tab.id]||0)+1;
+  if(sc.pct>0.75)S.done[tab.id]=true;
+  saveNow();
+}
+function resetTab(tab){
+  autoItems(tab).forEach(function(x){
+    var s=st(x.k);
+    if(x.type==='pick'){s.sel=[];s.hits=0;s.fp=0;}
+    s.v='';s.ok=false;s.rev=false;s.t=0;s.blank=false;s.chk=null;
+  });
+  saveNow();
+}
+
+/* ---------- HTML từng khối ---------- */
+function disAttr(extra){return (RO()||extra)?' disabled':'';}
+function fbHTML(x,s,ansText){
+  if(s.ok)return '<div class="fb ok">✓ Đúng</div>';
+  if(s.rev)return '<div class="fb bad">✗ Em đã xem đáp án nên câu này không tính điểm.<span class="ans">Đáp án: '+ansText+'</span></div>';
+  if(s.blank)return '<div class="fb bad">Em chưa trả lời câu này.</div>';
+  if(s.t>0&&String(s.chk)===String(s.v)){
+    var h='<div class="fb bad">✗ Chưa đúng, em thử lại.';
+    if(s.t>2)h+='<span class="hint">Gợi ý: '+esc(x.tab.hint||'')+'</span>';
+    return h+'</div>';
+  }
+  return '';
+}
+function blockHTML(tab,b,bi){
+  var h='';
+  if(b.t==='html'){return '<div class="hl">'+b.html+'</div>';}
+  if(b.t==='tf'){
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    b.items.forEach(function(it,i){
+      var k=tab.id+'.'+bi+'.'+i,s=st(k),x={tab:tab};
+      var done=s.ok||s.rev,showRes=(s.chk!==null&&String(s.chk)===String(s.v))&&!s.ok&&!s.rev&&s.t>0;
+      h+='<div class="item"><div class="q hl"><span class="n">'+(i+1)+'.</span> '+it.q+'</div><div class="tfrow">';
+      [['1','✓ Đúng'],['0','✗ Sai']].forEach(function(o){
+        var on=String(s.v)===o[0];
+        var cls='tfb'+(on?' on':'')+(on&&s.ok?' good':'')+(on&&(showRes||s.rev)?' bad':'');
+        h+='<button type="button" class="'+cls+'" data-act="pick1" data-k="'+k+'" data-v="'+o[0]+'"'+disAttr(done)+'>'+o[1]+'</button>';
+      });
+      h+='</div>'+fbHTML(x,s,it.a==1?'Đúng':'Sai')+'</div>';
+    });
+    return h;
+  }
+  if(b.t==='fix'){
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    b.items.forEach(function(it,i){
+      var k=tab.id+'.'+bi+'.'+i,s=st(k),x={tab:tab},done=s.ok||s.rev;
+      h+='<div class="item"><div class="q hl"><span class="n">'+(i+1)+'.</span> '+esc(it.pre)+'<span class="wrong">'+esc(it.bold)+'</span>'+esc(it.post)+'</div>';
+      h+='<input type="text" class="t" data-act="fixin" data-k="'+k+'" placeholder="Viết lại phần in đậm" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(s.v)+'"'+disAttr(done)+'>';
+      h+=fbHTML(x,s,esc(it.pre+it.acc[0]+it.post))+'</div>';
+    });
+    return h;
+  }
+  if(b.t==='mcq'){
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    var lab=b.lab||['A','B','C','D'];
+    b.items.forEach(function(it,i){
+      var k=tab.id+'.'+bi+'.'+i,s=st(k),x={tab:tab},done=s.ok||s.rev;
+      var showBad=(s.chk!==null&&String(s.chk)===String(s.v))&&!s.ok&&s.t>0;
+      h+='<div class="item"><div class="q hl"><span class="n">'+(b.num===false?'':(i+1)+'.')+'</span> '+it.q+'</div><div class="opts">';
+      it.o.forEach(function(o,j){
+        var on=String(s.v)===String(j);
+        var cls='opt'+(on?' on':'')+(on&&s.ok?' good':'')+(on&&(showBad||s.rev)?' bad':'');
+        h+='<button type="button" class="'+cls+'" data-act="pick1" data-k="'+k+'" data-v="'+j+'"'+disAttr(done)+'>'+(b.nolab?'':'<b>'+esc(lab[j])+'.</b> ')+esc(o)+'</button>';
+      });
+      h+='</div>'+fbHTML(x,s,esc((b.nolab?'':lab[it.a]+'. ')+it.o[it.a]))+'</div>';
+    });
+    return h;
+  }
+  if(b.t==='sort'){
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    b.items.forEach(function(it,i){
+      var k=tab.id+'.'+bi+'.'+i,s=st(k),x={tab:tab},done=s.ok||s.rev;
+      var showBad=(s.chk!==null&&String(s.chk)===String(s.v))&&!s.ok&&s.t>0;
+      h+='<div class="item"><span class="sortw hl">'+esc(it.w)+'</span><span class="colrow" style="display:inline-flex">';
+      b.cols.forEach(function(c,j){
+        var on=String(s.v)===String(j);
+        var cls='colb'+(on?' on':'')+(on&&s.ok?' good':'')+(on&&(showBad||s.rev)?' bad':'');
+        h+='<button type="button" class="'+cls+'" data-act="pick1" data-k="'+k+'" data-v="'+j+'"'+disAttr(done)+'>'+esc(c)+'</button>';
+      });
+      h+='</span>'+fbHTML(x,s,esc(b.cols[it.a]))+'</div>';
+    });
+    return h;
+  }
+  if(b.t==='pick'){
+    var k2=tab.id+'.'+bi,s2=st(k2);if(!s2.sel)s2.sel=[];
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    var inT={};b.targets.forEach(function(g){g.forEach(function(i){inT[i]=1;});});
+    var done2=s2.ok||s2.rev;
+    h+='<div class="passage">';
+    b.tokens.forEach(function(t,i){
+      if(!t.w){h+=esc(t.s);return;}
+      var on=s2.sel.indexOf(i)>=0;
+      var cls='tok'+(b.bold.indexOf(i)>=0?' cn':'')+(on?' on':'');
+      if(on&&(s2.ok||s2.rev)&&inT[i])cls+=' good';
+      if(on&&!inT[i]&&s2.t>0&&s2.chk&&s2.chk.indexOf(i)>=0)cls+=' bad';
+      h+='<span class="'+cls+'" data-act="tok" data-k="'+k2+'" data-i="'+i+'">'+esc(t.s)+'</span>';
+    });
+    h+='</div>';
+    h+='<div class="hint2">Đã chọn: '+s2.sel.length+' từ. Bấm vào một từ để chọn, bấm lần nữa để bỏ chọn.</div>';
+    var fbm='';
+    if(s2.ok)fbm='<div class="fb ok">✓ Đúng, em đã tìm đủ 3 từ nối dùng sai nhóm.</div>';
+    else if(s2.rev){var names=b.targets.map(function(g){return g.map(function(i){return b.tokens[i].s;}).join(' ');}).join(', ');fbm='<div class="fb bad">✗ Em đã xem đáp án nên câu này không tính điểm.<span class="ans">Đáp án: '+esc(names)+'</span></div>';}
+    else if(s2.blank)fbm='<div class="fb bad">Em chưa chọn từ nào.</div>';
+    else if(s2.t>0){fbm='<div class="fb bad">✗ Em tìm đúng '+(s2.hits||0)+'/3 từ nối'+(s2.fp?', và chọn thừa '+s2.fp+' từ':'')+'. Em thử lại.'+(s2.t>2?'<span class="hint">Gợi ý: '+esc(tab.hint||'')+'</span>':'')+'</div>';}
+    return h+fbm;
+  }
+  if(b.t==='write'){
+    h+=b.intro?'<div class="hl">'+b.intro+'</div>':'';
+    var lastg=null;
+    b.items.forEach(function(it,i){
+      var k=tab.id+'.'+bi+'.'+i,s=st(k);
+      if(it.grp&&it.grp!==lastg){h+='<div class="grp hl">'+esc(it.grp)+'</div>';lastg=it.grp;}
+      h+='<div class="item">';
+      if(it.tag)h+='<span class="tag">'+esc(it.tag)+'</span>';
+      if(it.q)h+='<span class="q hl">'+(it.num===false?'':'<span class="n">'+(it.n||i+1)+'.</span> ')+it.q+'</span>';
+      if(it.hint)h+='<div class="frame hl">'+it.hint+'</div>';
+      if(it.frame)h+='<div class="frame hl">Khung: '+it.frame+'</div>';
+      h+='<textarea class="t" rows="'+(it.rows||2)+'" data-act="win" data-k="'+k+'" placeholder="Em viết ở đây"'+disAttr(false)+'>'+esc(s.v)+'</textarea></div>';
+    });
+    return h;
+  }
+  if(b.t==='para'){
+    b.items.forEach(function(it,j){
+      var k=tab.id+'.p.'+j,s=st(k),w=words(s.v);
+      h+='<div class="item">'+(it.label?'<div class="grp hl">'+esc(it.label)+'</div>':'');
+      h+='<textarea class="t" rows="'+(it.rows||9)+'" data-act="pin" data-k="'+k+'" data-j="'+j+'" placeholder="Em viết đoạn văn ở đây"'+disAttr(false)+'>'+esc(s.v)+'</textarea>';
+      h+='<div class="wc'+(w>=it.min&&w<=it.max?' okc':(w>it.max?' warn':''))+'" id="wc'+j+'">'+wcText(w,it)+'</div></div>';
+    });
+    return h;
+  }
+  return '';
+}
+function wcText(w,it){
+  var t=w+' từ (yêu cầu '+it.min+'–'+it.max+' từ)';
+  if(w>it.max)t+=' · hơi dài so với yêu cầu';
+  else if(w<it.min)t+=' · cần thêm ít nhất '+(it.min-w)+' từ để nộp';
+  else t+=' · đủ số từ';
+  return t;
+}
+
+/* ---------- nộp ---------- */
+function missing(tab){
+  var m=[],ti=tabs().indexOf(tab);
+  for(var i=0;i<ti;i++){if(!D.preview&&!S.done[tabs()[i].id])m.push('Chưa xong phần "'+tabs()[i].label+'"');}
+  paraItems(tab).forEach(function(x){var w=words(st(x.k).v);if(w<x.it.min)m.push((x.it.label?x.it.label+': ':'')+'đoạn văn chưa đủ '+x.it.min+' từ (hiện '+w+' từ)');});
+  var cl=tab.checklist||[];
+  var unt=0;cl.forEach(function(c,i){if(!S.ck[tab.id+'.'+i])unt++;});
+  if(unt)m.push('Còn '+unt+' mục chưa tick trong checklist');
+  if(!String(S.name||'').trim())m.push('Chưa nhập họ tên');
+  return m;
+}
+function finalHTML(tab){
+  var h='';
+  var cl=tab.checklist||[];
+  if(cl.length){
+    h+='<div class="grp">Checklist trước khi nộp</div>';
+    cl.forEach(function(c,i){
+      h+='<label class="ck"><input type="checkbox" data-act="ck" data-k="'+tab.id+'.'+i+'"'+(S.ck[tab.id+'.'+i]?' checked':'')+disAttr(false)+'><span class="hl">'+c+'</span></label>';
+    });
+  }
+  h+='<div class="submit"><h3>Nộp bài</h3>';
+  if(S.sub){
+    h+='<div class="donebox">Em đã nộp bài lúc <b>'+esc(S.sub.at)+'</b>.<br>Link bài của em: <a href="'+esc(S.sub.url)+'" target="_blank" rel="noopener">'+esc(S.sub.url)+'</a>';
+    h+='<div class="remind">Bấm Nộp bài, copy link rồi dán vào tab NỘP BÀI trên sheet bài tập, đúng dòng bài tập của em.</div>';
+    h+='<button type="button" class="btn ghost" data-act="copy">Copy link</button> <span id="copied" class="hint2"></span></div>';
+  }else{
+    var m=missing(tab);
+    h+='<label>Họ tên của em<input type="text" class="t" data-act="nm" id="nm" placeholder="Nhập họ tên" value="'+esc(S.name)+'" autocomplete="name"></label>';
+    h+='<div class="remind">Bấm Nộp bài, copy link rồi dán vào tab NỘP BÀI trên sheet bài tập, đúng dòng bài tập của em.</div>';
+    h+='<div id="miss">'+missHTML(m)+'</div>';
+    h+='<div class="row"><button type="button" class="btn gold" data-act="submit" id="subbtn"'+(m.length?' disabled':'')+'>Nộp bài</button></div><div id="suberr"></div>';
+  }
+  return h+'</div>';
+}
+function missHTML(m){return m.length?'<div class="miss">Để mở nút Nộp bài, em cần:<ul>'+m.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="miss" style="color:#166534">Đủ điều kiện, em có thể nộp bài.</div>';}
+
+function footerHTML(tab,i){
+  var k=kind(tab),h='<div class="row">';
+  if(k==='read'){
+    if(S.done[tab.id])h+='<button type="button" class="btn" data-act="next">Sang phần tiếp theo</button>';
+    else h+='<button type="button" class="btn" data-act="read">Em đã đọc, sang phần tiếp theo</button>';
+  }else if(k==='write'){
+    var ok=writeItems(tab).every(function(x){return String(st(x.k).v).trim();});
+    h+='<button type="button" class="btn" data-act="wdone" id="wdone"'+(ok?'':' disabled')+'>Xong, sang phần tiếp theo</button><span class="hint2" id="whint">'+(ok?'':'Em điền hết các ô để sang phần tiếp theo.')+'</span>';
+  }else if(k==='auto'){
+    if(!RO())h+='<button type="button" class="btn" data-act="check">Kiểm tra</button><button type="button" class="btn ghost" data-act="retry">Làm lại bài</button>';
+    if(S.done[tab.id])h+='<button type="button" class="btn gold" data-act="next">Sang phần tiếp theo</button>';
+  }
+  h+='</div>';
+  if(k==='auto'&&S.chk[tab.id]){
+    var sc=score(tab),p=Math.round(sc.pct*100);
+    if(S.done[tab.id])h+='<div class="res pass">Đúng '+sc.num+'/'+sc.den+' ('+p+'%). Em đã qua phần này.</div>';
+    else h+='<div class="res fail">Đúng '+sc.num+'/'+sc.den+' ('+p+'%). Cần đúng trên 75% để mở phần tiếp theo. Sửa các câu sai rồi bấm Kiểm tra, hoặc bấm Làm lại bài.</div>';
+  }
+  return h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  var y=window.scrollY;
+  $('#hdr').innerHTML='<h1>'+D.title+'</h1><p class="sub">'+D.sub+'</p>';
+  $('#how').innerHTML='<b class="t">Cách làm bài</b><ul><li>Làm lần lượt từng phần. Phần sau mở khi em xong phần trước.</li><li>Bài tự chấm: cần đúng trên 75% để sang phần tiếp theo. Sai quá 2 lần sẽ có gợi ý, sai quá 4 lần sẽ hiện đáp án (câu xem đáp án không tính điểm).</li><li>Các phần viết câu và viết đoạn do thầy chấm. Cuối bài em nhập họ tên và bấm Nộp bài.</li><li>Bài tự lưu nháp. Em bấm chuột phải vào chữ (hoặc bôi đen chữ trên máy tính bảng) để highlight 3 màu.</li></ul>';
+  if(S.cur>=tabs().length||!unlocked(S.cur))S.cur=0;
+  $('#nav').innerHTML=tabs().map(function(t,i){
+    var un=unlocked(i);
+    return '<button type="button" class="tb'+(i===S.cur?' cur':'')+(S.done[t.id]?' ok':'')+(un?'':' lk')+'" data-i="'+i+'"'+(un?'':' aria-disabled="true"')+'>'+(un?'':LOCK)+'<span>'+esc(t.label)+'</span></button>';
+  }).join('');
+  var tab=tabs()[S.cur];
+  var h='<h2 class="hl">'+esc(tab.title)+'</h2>';
+  tab.blocks.forEach(function(b,bi){h+=blockHTML(tab,b,bi);});
+  if(kind(tab)==='final')h+=finalHTML(tab);
+  else h+=footerHTML(tab,S.cur);
+  $('#panel').innerHTML=h;
+  assignHid();rebuildAllHL();
+  window.scrollTo(0,y);
+  showSaved();
+}
+function go(i){S.cur=i;saveNow();render();window.scrollTo(0,0);}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener('click',function(e){
+  touch();
+  var t=e.target.closest('[data-act],.tb,#resetall');
+  if(!t)return;
+  if(t.id==='resetall'){if(confirm('Xóa toàn bộ bài đã làm và làm lại từ đầu?')){try{localStorage.removeItem(KEY);}catch(x){}location.reload();}return;}
+  if(t.classList.contains('tb')){var i=+t.getAttribute('data-i');if(unlocked(i))go(i);return;}
+  var a=t.getAttribute('data-act'),tab=tabs()[S.cur];
+  if(a==='pick1'){if(RO())return;var s=st(t.getAttribute('data-k'));if(s.ok||s.rev)return;s.v=t.getAttribute('data-v');saveNow();render();}
+  else if(a==='tok'){if(RO())return;var s2=st(t.getAttribute('data-k'));if(s2.ok||s2.rev)return;if(!s2.sel)s2.sel=[];var ix=+t.getAttribute('data-i'),p=s2.sel.indexOf(ix);if(p>=0)s2.sel.splice(p,1);else s2.sel.push(ix);saveNow();render();}
+  else if(a==='check'){checkTab(tab);render();}
+  else if(a==='retry'){if(confirm('Làm lại bài này? Lịch sử số lần sai vẫn được ghi cho thầy.')){resetTab(tab);render();}}
+  else if(a==='next'){go(S.cur+1);}
+  else if(a==='read'){S.done[tab.id]=true;saveNow();go(S.cur+1);}
+  else if(a==='wdone'){S.done[tab.id]=true;saveNow();go(S.cur+1);}
+  else if(a==='submit'){submit();}
+  else if(a==='copy'){try{navigator.clipboard.writeText(S.sub.url).then(function(){var c=$('#copied');if(c)c.textContent='Đã copy link.';});}catch(x){}}
+});
+document.addEventListener('input',function(e){
+  touch();
+  var t=e.target,a=t.getAttribute&&t.getAttribute('data-act');
+  if(!a)return;
+  if(a==='fixin'){st(t.getAttribute('data-k')).v=t.value;save();}
+  else if(a==='win'){st(t.getAttribute('data-k')).v=t.value;save();var tab=tabs()[S.cur];var ok=writeItems(tab).every(function(x){return String(st(x.k).v).trim();});var b=$('#wdone');if(b){b.disabled=!ok;var wh=$('#whint');if(wh)wh.textContent=ok?'':'Em điền hết các ô để sang phần tiếp theo.';}}
+  else if(a==='pin'){var k=t.getAttribute('data-k'),j=+t.getAttribute('data-j');st(k).v=t.value;save();var tab2=tabs()[S.cur],it=paraItems(tab2)[j].it,w=words(t.value);var el=$('#wc'+j);if(el){el.textContent=wcText(w,it);el.className='wc'+(w>=it.min&&w<=it.max?' okc':(w>it.max?' warn':''));}refreshSubmit();}
+  else if(a==='nm'){S.name=t.value;save();refreshSubmit();}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;if(t.getAttribute&&t.getAttribute('data-act')==='ck'){touch();S.ck[t.getAttribute('data-k')]=t.checked;save();refreshSubmit();}
+});
+document.addEventListener('keydown',touch);
+window.addEventListener('pagehide',saveNow);
+window.addEventListener('beforeunload',saveNow);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveNow();});
+document.addEventListener('scroll',function(){S.last=Date.now();},{passive:true});
+function refreshSubmit(){
+  var tab=tabs()[S.cur];if(kind(tab)!=='final'||S.sub)return;
+  var m=missing(tab),mi=$('#miss'),b=$('#subbtn');if(mi)mi.innerHTML=missHTML(m);if(b)b.disabled=m.length>0;
+}
+
+/* ---------- nộp bài ---------- */
+function pad(n){return ('0'+n).slice(-2);}
+function fmt(d){return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
+function dur(sec){return Math.floor(sec/60)+' phút '+(sec%60)+' giây';}
+function stateLabel(s){if(s.rev)return 'Xem đáp án';if(s.ok&&s.ft)return 'Đúng ngay lần đầu';if(s.ok)return 'Sai '+(s.h||0)+' lần rồi đúng';return 'Chưa đúng';}
+function buildPayload(){
+  var rows=[],errs=[],ftN=0,den=0,secs=[],hints=0,revs=0,checks=0;
+  tabs().forEach(function(tab){
+    var sn=0,sd=0;
+    autoItems(tab).forEach(function(x){
+      var s=st(x.k);
+      if(s.h>2)hints++;
+      if(s.rev)revs++;
+      if(x.type==='pick'){
+        var names=(s.sel||[]).map(function(i){return x.b.tokens[i].s;}).join(', ');
+        var corr=x.b.targets.map(function(g){return g.map(function(i){return x.b.tokens[i].s;}).join(' ');}).join(', ');
+        var r={part:tab.label+' - Tìm 3 từ nối sai nhóm',question:'Gạch chân 3 từ nối dùng sai nhóm',studentAnswer:names,correctAnswer:corr,isCorrect:!!s.ok,logAnyway:false,pillar:'',behavior:stateLabel(s)};
+        rows.push(r);sd+=3;den+=3;if(s.ft){sn+=3;ftN+=3;}else errs.push(r);
+        return;
+      }
+      var q,sa,ca;
+      if(x.type==='fix'){q=x.it.pre+'['+x.it.bold+']'+x.it.post;sa=s.v;ca=x.it.acc[0];}
+      else if(x.type==='tf'){q=plain(x.it.q);sa=s.v===''?'':(s.v==='1'?'Đúng':'Sai');ca=x.it.a==1?'Đúng':'Sai';}
+      else if(x.type==='sort'){q=x.it.w;sa=s.v===''?'':x.b.cols[s.v];ca=x.b.cols[x.it.a];}
+      else{q=plain(x.it.q);sa=s.v===''?'':x.it.o[s.v];ca=x.it.o[x.it.a];}
+      var r2={part:tab.label+' - Câu '+(x.i+1),question:q,studentAnswer:sa,correctAnswer:ca,isCorrect:!!s.ok,logAnyway:false,pillar:'',behavior:stateLabel(s)};
+      rows.push(r2);sd++;den++;if(s.ft){sn++;ftN++;}else errs.push(r2);
+    });
+    if(sd)secs.push(tab.label+': '+sn+'/'+sd);
+    checks+=S.chk[tab.id]||0;
+    writeItems(tab).forEach(function(x){
+      var s=st(x.k);
+      rows.push({part:tab.label+' - Câu '+(x.i+1),question:plain((x.it.tag?'['+x.it.tag+'] ':'')+(x.it.grp?x.it.grp+' - ':'')+(x.it.q||'')+(x.it.hint?' '+x.it.hint:'')+(x.it.frame?' Khung: '+x.it.frame:'')),studentAnswer:s.v,correctAnswer:'Thầy chấm',isCorrect:true,logAnyway:true,pillar:'',behavior:'Chờ thầy chấm'});
+    });
+    paraItems(tab).forEach(function(x){
+      var s=st(x.k),w=words(s.v);
+      rows.push({part:tab.label+(x.it.label?' - '+x.it.label:''),question:'Viết đoạn '+x.it.min+'–'+x.it.max+' từ. '+plain(tab.prompt||''),studentAnswer:s.v+'  ('+w+' từ)',correctAnswer:'Thầy chấm',isCorrect:true,logAnyway:true,pillar:'',behavior:'Chờ thầy chấm'});
+    });
+    (tab.checklist||[]).forEach(function(c,i){
+      rows.push({part:'Checklist',question:plain(c),studentAnswer:S.ck[tab.id+'.'+i]?'Đã tick':'Chưa tick',correctAnswer:'',isCorrect:!!S.ck[tab.id+'.'+i],logAnyway:false,pillar:'',behavior:''});
+    });
+  });
+  var now=new Date();
+  var pct=den?Math.round(ftN/den*100):0;
+  return {
+    studentName:String(S.name).trim(),
+    lessonTitle:D.lessonTitle,
+    exerciseType:'IELTS Writing - bài tự chấm + viết',
+    totalScore:ftN+'/'+den+' đúng ngay lần đầu ('+pct+'%) - phần viết chờ thầy chấm',
+    sectionSummary:secs.join(' · '),
+    behaviorSummary:'Lần bấm Kiểm tra: '+checks+' | Câu có gợi ý: '+hints+' | Câu xem đáp án: '+revs,
+    submittedAt:fmt(now),
+    startedAt:S.started?fmt(new Date(S.started)):'',
+    timeSpent:dur(S.active||0),
+    items:errs.map(function(r){return {part:r.part,studentAnswer:r.studentAnswer,correctAnswer:r.correctAnswer,isCorrect:r.isCorrect,logAnyway:false,pillar:'',errorType:'',diagnosis:'',behavior:r.behavior};}),
+    pdfItems:rows
+  };
+}
+function submit(){
+  var tab=tabs()[S.cur];if(missing(tab).length)return;
+  var b=$('#subbtn'),er=$('#suberr');b.disabled=true;b.textContent='Đang nộp...';er.innerHTML='';
+  var payload=buildPayload();
+  fetch(WEBHOOK,{method:'POST',body:JSON.stringify(payload)}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.pdfUrl){S.sub={url:j.pdfUrl,at:payload.submittedAt};saveNow();render();}
+    else throw new Error((j&&(j.error||j.sheetError))||'Không nhận được link PDF');
+  }).catch(function(err){
+    b.disabled=false;b.textContent='Nộp bài';
+    er.innerHTML='<div class="errbox">Chưa nộp được. Em kiểm tra mạng rồi bấm Nộp bài lại. Bài của em vẫn được lưu nháp. Nếu vẫn lỗi, em báo thầy.<br><small>'+esc(err&&err.message||err)+'</small></div>';
+  });
+}
+
+/* ---------- highlight 3 màu ---------- */
+function assignHid(){
+  document.querySelectorAll('.hl').forEach(function(el){
+    if(el.parentElement&&el.parentElement.closest('.hl'))return;
+  });
+  var n=0,pre=function(el){return el.closest('#panel')?('p'+S.cur):'g';};
+  document.querySelectorAll('.hl').forEach(function(el){
+    if(el.parentElement&&el.parentElement.closest('.hl')){el.removeAttribute('data-hid');return;}
+    el.setAttribute('data-hid',pre(el)+':'+(n++));
+  });
+}
+function textNodes(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode()))a.push(n);return a;}
+function wrapRange(root,s,e,c){
+  var pos=0,nodes=textNodes(root);
+  nodes.forEach(function(n){
+    var len=n.nodeValue.length,a=Math.max(s,pos),b=Math.min(e,pos+len);
+    if(a<b){
+      var node=n,off=a-pos,end=b-pos;
+      if(end<len)node.splitText(end);
+      if(off>0)node=node.splitText(off);
+      var m=document.createElement('mark');m.className='m c'+c;
+      node.parentNode.insertBefore(m,node);m.appendChild(node);
+    }
+    pos+=len;
+  });
+}
+function rebuildRoot(root){
+  root.querySelectorAll('mark.m').forEach(function(m){while(m.firstChild)m.parentNode.insertBefore(m.firstChild,m);m.parentNode.removeChild(m);});
+  root.normalize();
+  var id=root.getAttribute('data-hid');
+  S.hl.forEach(function(h){if(h.h===id)wrapRange(root,h.s,h.e,h.c);});
+}
+function rebuildAllHL(){document.querySelectorAll('.hl[data-hid]').forEach(rebuildRoot);}
+function rootOf(node){var el=node.nodeType===1?node:node.parentElement;if(!el)return null;if(el.closest('input,textarea,button,.tok,.opt,.tfb,.colb'))return null;var r=el.closest('.hl[data-hid]');if(!r)return null;var top=r;while(top.parentElement&&top.parentElement.closest('.hl[data-hid]'))top=top.parentElement.closest('.hl[data-hid]');return top;}
+function offsetsOf(root,range){
+  var pre=document.createRange();pre.selectNodeContents(root);pre.setEnd(range.startContainer,range.startOffset);
+  var s=pre.toString().length;return {s:s,e:s+range.toString().length};
+}
+function wordRangeAt(x,y){
+  var r=null;
+  if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);
+  else if(document.caretPositionFromPoint){var p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true);}}
+  if(!r||r.startContainer.nodeType!==3)return null;
+  var t=r.startContainer.nodeValue,i=r.startOffset,a=i,b=i;
+  while(a>0&&/[\w'\u00C0-\u1EF9]/.test(t[a-1]))a--;
+  while(b<t.length&&/[\w'\u00C0-\u1EF9]/.test(t[b]))b++;
+  if(a===b)return null;
+  var w=document.createRange();w.setStart(r.startContainer,a);w.setEnd(r.startContainer,b);return w;
+}
+var pend=null;
+function applyColor(c){
+  if(!pend)return;
+  var id=pend.root.getAttribute('data-hid');
+  S.hl=S.hl.filter(function(h){return !(h.h===id&&h.s<pend.e&&h.e>pend.s);});
+  if(c>0)S.hl.push({h:id,s:pend.s,e:pend.e,c:c});
+  rebuildRoot(pend.root);
+  var sel=window.getSelection();if(sel)sel.removeAllRanges();
+  pend=null;hideHL();saveNow();
+}
+function hideHL(){$('#hlmenu').classList.remove('show');$('#hlbar').classList.remove('show');}
+document.addEventListener('contextmenu',function(e){
+  var sel=window.getSelection(),range=null;
+  if(sel&&sel.rangeCount&&!sel.isCollapsed)range=sel.getRangeAt(0);
+  var root=range?rootOf(range.startContainer):rootOf(e.target);
+  if(!root)return;
+  if(!range)range=wordRangeAt(e.clientX,e.clientY);
+  if(!range)return;
+  if(rootOf(range.endContainer)!==root)return;
+  var o=offsetsOf(root,range);if(o.e<=o.s)return;
+  e.preventDefault();
+  pend={root:root,s:o.s,e:o.e};
+  var m=$('#hlmenu');m.classList.add('show');
+  var x=Math.min(e.clientX,window.innerWidth-m.offsetWidth-8),y=Math.min(e.clientY,window.innerHeight-m.offsetHeight-8);
+  m.style.left=Math.max(4,x)+'px';m.style.top=Math.max(4,y)+'px';
+});
+document.addEventListener('mousedown',function(e){if(!e.target.closest('#hlmenu,#hlbar'))hideHL();});
+['hlmenu','hlbar'].forEach(function(id){
+  $('#'+id).addEventListener('mousedown',function(e){e.preventDefault();});
+  $('#'+id).addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)applyColor(+b.getAttribute('data-c'));});
+});
+document.addEventListener('selectionchange',function(){
+  if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount||sel.isCollapsed){$('#hlbar').classList.remove('show');return;}
+  var range=sel.getRangeAt(0),root=rootOf(range.startContainer);
+  if(!root||rootOf(range.endContainer)!==root){$('#hlbar').classList.remove('show');return;}
+  var o=offsetsOf(root,range);pend={root:root,s:o.s,e:o.e};
+  var rc=range.getBoundingClientRect(),bar=$('#hlbar');bar.classList.add('show');
+  bar.style.left=Math.max(4,Math.min(rc.left,window.innerWidth-bar.offsetWidth-8))+'px';
+  bar.style.top=Math.max(4,rc.bottom+8)+'px';
+});
+
+render();
+})();
+</script>
+</body>
+</html>
