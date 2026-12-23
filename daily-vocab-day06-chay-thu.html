@@ -522,7 +522,7 @@ function renderLfill(){
  const check=()=>{let ok=0;inputs.forEach(x=>{const good=norm(x.value)===norm(lfAns(+x.dataset.i,+x.dataset.k));x.classList.toggle('ok',good);x.classList.toggle('bad',!good);if(good)ok++});$('lfn').textContent=`Đúng ${ok}/${inputs.length} chỗ trống`+(ok===inputs.length?(nextOf('lfill')?'. Sang phần tiếp theo.':'. Sang tab Nộp bài.'):'');renderNav()};
  $('lfcheck').onclick=check;if(inputs.some(x=>x.value))check();applyHL();
 }
-/* nói (Speaking): dàn ý -> ghi âm. Bản ghi giữ trong IndexedDB, khi nộp thì tải lên Drive và gắn link vào PDF */
+/* nói (Speaking): dàn ý -> ghi âm. Bản ghi giữ trong IndexedDB, khi nộp thì nối thành MỘT file mp3, tải lên Drive và gắn một link vào PDF */
 const AUDIO_URL="https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec",RMIN=10,RMAX=120;
 S.sp=Object.assign({rep:{},out:{},rec:{}},S.sp);
 const spQ=()=>(D.speak&&D.speak.qs)||[];
@@ -530,13 +530,16 @@ const spWords=()=>SP.map(i=>D.words[i].w);
 const outOk=qi=>norm(((S.sp||{}).out||{})[qi]||'').split(' ').filter(Boolean).length>=4;
 const spValid=qi=>outOk(qi)&&!!S.sp.rec[qi];
 function spOk(){return SP.every(i=>(S.sp.rep||{})[i])&&spQ().every((q,qi)=>spValid(qi))}
+/* chữ ký của bộ bản ghi hiện tại: ghi lại câu nào thì file nối cũ hết hiệu lực */
+const recSig=()=>spQ().map((q,qi)=>(S.sp.rec[qi]||{}).t||'-').join('|');
+const recAu=()=>S.sp.au&&S.sp.au.url&&S.sp.au.k===recSig()?S.sp.au:null;
 const REC={};let recNow=null,recBusy=null;const recNote={};
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const rkey=qi=>KEY+'|'+qi;
 const idbDo=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('bt-ghiam',1)}catch(e){return no(e)}r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onerror=()=>no(r.error);r.onsuccess=()=>{const db=r.result,t=db.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>{db.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
 function recPut(qi,x){REC[qi]={buf:x.buf,mime:x.mime,ext:x.ext,url:URL.createObjectURL(new Blob([x.buf],{type:x.mime}))}}
-/* mở lại trang: lấy bản ghi đã lưu; bản ghi mất mà chưa tải lên Drive thì phải ghi lại */
-const recReady=Promise.all(spQ().map((q,qi)=>idbDo('readonly',st=>st.get(rkey(qi))).catch(()=>null).then(x=>{if(REC[qi])return;if(x&&x.buf&&S.sp.rec[qi])recPut(qi,x);else if(S.sp.rec[qi]&&!S.sp.rec[qi].url)delete S.sp.rec[qi]}))).then(()=>{if(SP.length){renderNav();spQ().forEach((q,qi)=>recPaint(qi));spCount()}});
+/* mở lại trang: lấy bản ghi đã lưu; bản ghi mất mà file nối chưa lên Drive thì phải ghi lại */
+const recReady=Promise.all(spQ().map((q,qi)=>idbDo('readonly',st=>st.get(rkey(qi))).catch(()=>null).then(x=>{if(REC[qi])return;if(x&&x.buf&&x.ext==='mp3'&&S.sp.rec[qi])recPut(qi,x);else if(S.sp.rec[qi]&&!recAu())delete S.sp.rec[qi]}))).then(()=>{if(SP.length){renderNav();spQ().forEach((q,qi)=>recPaint(qi));spCount()}});
 /* đổi sang mp3 để mở được trên mọi máy và trên Google Drive */
 async function toMp3(blob){
  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let ab;
@@ -548,16 +551,15 @@ async function toMp3(blob){
  const e=enc.flush();if(e.length)out.push(new Uint8Array(e));
  return {buf:await new Blob(out).arrayBuffer(),mime:'audio/mpeg',ext:'mp3',dur:ab.duration};
 }
-const extOf=m=>/mp4|m4a|aac/.test(m)?'m4a':/ogg/.test(m)?'ogg':/wav/.test(m)?'wav':/mpeg|mp3/.test(m)?'mp3':'webm';
 async function recDone(qi,blob,dur){
  if(dur!=null&&dur<RMIN){recNote[qi]=['bad',`Bản ghi chỉ có ${Math.floor(dur)} giây. Em nói ít nhất ${RMIN} giây rồi mới bấm Dừng nhé.`];recPaint(qi);return}
  recBusy=qi;recPaint(qi);
  try{
-  let x;try{x=await toMp3(blob)}catch(e){if(dur==null)throw new Error('Không đọc được file này. Em chọn file ghi âm khác (mp3, m4a, wav).');x={buf:await blob.arrayBuffer(),mime:(blob.type||'audio/webm').split(';')[0],ext:extOf(blob.type||''),dur:dur}}
+  let x;try{x=await toMp3(blob)}catch(e){throw new Error(dur==null?'Không đọc được file này. Em chọn file ghi âm khác (mp3, m4a, wav).':'Máy chưa lưu được bản ghi này. Em bấm ghi âm lại. Nếu vẫn lỗi, em mở bài bằng Chrome hoặc Safari bản mới nhất nhé.')}
   if(x.dur<RMIN)throw new Error(`Bản ghi chỉ có ${Math.floor(x.dur)} giây. Em nói ít nhất ${RMIN} giây nhé.`);
   if(x.buf.byteLength>10*1024*1024)throw new Error('File ghi âm quá lớn (tối đa 10 MB).');
   if(REC[qi])URL.revokeObjectURL(REC[qi].url);
-  recPut(qi,x);S.sp.rec[qi]={dur:Math.round(x.dur)};save();recNote[qi]=null;
+  recPut(qi,x);S.sp.rec[qi]={dur:Math.round(x.dur),t:Date.now()};delete S.sp.au;save();recNote[qi]=null;
   try{await idbDo('readwrite',st=>st.put({buf:x.buf,mime:x.mime,ext:x.ext},rkey(qi)))}catch(e){recNote[qi]=['bad','Trình duyệt không lưu được bản ghi. Em đừng tải lại trang trước khi nộp bài nhé.']}
  }catch(e){recNote[qi]=['bad',e.message||'Không lưu được bản ghi. Em ghi âm lại nhé.']}
  recBusy=null;spQ().forEach((q,i)=>recPaint(i));spCount();
@@ -574,7 +576,7 @@ async function recStart(qi){
  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
  mr.onstop=()=>{clearInterval(recNow.tm);stream.getTracks().forEach(t=>t.stop());const dur=(Date.now()-t0)/1000;recNow=null;recDone(qi,new Blob(ch,{type:mr.mimeType||'audio/webm'}),dur)};
  recNow={qi:qi,mr:mr,t0:t0,tm:setInterval(()=>{const s=(Date.now()-t0)/1000,b=$('rt'+qi);if(b)b.textContent='Đang ghi âm '+mmss(s)+' / '+mmss(RMAX);if(s>=RMAX)recStop()},250)};
- mr.start(1000);
+ mr.start();
  if(S.step!=='speak'){recStop();return}
  spQ().forEach((q,i)=>recPaint(i));
 }
@@ -589,7 +591,7 @@ function recPaint(qi){
 }
 function spCount(){const p=$('spn');renderNav();if(!p)return;const t=SP.filter(i=>(S.sp.rep||{})[i]).length,q=spQ().filter((x,qi)=>spValid(qi)).length;p.textContent=`Nghe và lặp lại: ${t}/${SP.length} · Câu đã ghi âm: ${q}/${spQ().length}`+(spOk()?'. Sang tab Nộp bài.':'')}
 function renderSpeak(){
- $('panel').innerHTML=`<div class="rule"><b>Nói (từ vựng Speaking):</b><ul><li><b>Phần A.</b> Nghe từng từ và câu mẫu, đọc theo to ít nhất 3 lần, rồi tick vào ô.</li><li><b>Phần B.</b> Trả lời 2 câu Speaking Part 1. <b>Bước 1:</b> gõ dàn ý (ý chính, từ khóa). <b>Bước 2:</b> nhìn dàn ý và <b>nói</b> câu trả lời, bấm nút ghi âm để thu lại. Cố gắng dùng các từ gợi ý đã học.</li><li>Khi nộp bài, bản ghi âm được gửi kèm: file PDF bài làm có sẵn link để thầy bấm vào nghe.</li></ul></div>
+ $('panel').innerHTML=`<div class="rule"><b>Nói (từ vựng Speaking):</b><ul><li><b>Phần A.</b> Nghe từng từ và câu mẫu, đọc theo to ít nhất 3 lần, rồi tick vào ô.</li><li><b>Phần B.</b> Trả lời 2 câu Speaking Part 1. <b>Bước 1:</b> gõ dàn ý (ý chính, từ khóa). <b>Bước 2:</b> nhìn dàn ý và <b>nói</b> câu trả lời, bấm nút ghi âm để thu lại. Cố gắng dùng các từ gợi ý đã học.</li><li>Khi nộp bài, các câu trả lời được nối thành <b>một file ghi âm</b>. File PDF bài làm có sẵn một link để thầy bấm vào nghe.</li></ul></div>
  <div class="card sp"><h2>Phần A. Nghe và lặp lại</h2>${SP.map((i,j)=>{const w=D.words[i];return `<div class="rep"><b style="font-size:20px;color:var(--navy)">${j+1}. ${esc(w.w)}</b> <span class="ipa" style="color:#667">${esc(w.pos)} · ${esc(w.ipa)}</span><div>${esc(w.vi)}</div><div style="font-size:16px">${esc(w.s)}</div><button class="spk" data-w="${i}" data-m="w">Nghe từ</button><button class="spk" data-w="${i}" data-m="s">Nghe câu</button> <label><input type="checkbox" data-r="${i}" ${(S.sp.rep||{})[i]?'checked':''}> Em đã nghe và đọc theo ít nhất 3 lần</label></div>`}).join('')}
  <h2 style="margin-top:20px">Phần B. Trả lời Speaking Part 1</h2>${spQ().map((q,qi)=>`<div class="qb" id="qb${qi}"><h3>Câu ${qi+1}. ${esc(q.q)}</h3><div class="chips">Từ gợi ý nên dùng: ${spWords().map(w=>`<span>${esc(w)}</span>`).join('')}</div><small>Bước 1. Gõ dàn ý (ý chính, từ khóa)</small><textarea rows="3" data-q="${qi}" placeholder="Gõ ý chính và từ khóa em sẽ dùng khi nói">${esc(((S.sp.out||{})[qi])||'')}</textarea><small>Bước 2. Nhìn dàn ý, nói câu trả lời và ghi âm</small><div class="recbox"><button class="btn or" id="rb${qi}" data-q="${qi}"></button> <span id="rt${qi}" class="rt"></span><audio id="ra${qi}" controls preload="metadata" style="display:none"></audio><div class="st" id="rn${qi}"></div><label class="fup">Máy không ghi âm được? Chọn file ghi âm có sẵn: <input type="file" id="rf${qi}" data-q="${qi}" accept="audio/*,.m4a,.mp3,.wav"></label></div></div>`).join('')}<p id="spn" style="font-weight:700"></p></div>`;
  document.querySelectorAll('.sp .spk').forEach(b=>b.onclick=()=>{if(!recNow)say(b.dataset.m,+b.dataset.w)});
@@ -599,18 +601,27 @@ function renderSpeak(){
  spCount();applyHL();
 }
 const b64Of=buf=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(new Blob([buf]))});
-/* tải từng bản ghi lên Drive, nhận link; câu nào đã có link thì không gửi lại */
+/* nối các bản ghi (cùng mp3 64 kbps, 44,1 kHz, mono) theo thứ tự câu, cách nhau 1 giây im lặng */
+const GAP=1;
+function mp3Lang(sec){const enc=new lamejs.Mp3Encoder(1,44100,64),out=[];for(let i=0;i<Math.round(sec*44100/1152);i++){const b=enc.encodeBuffer(new Int16Array(1152));if(b.length)out.push(new Uint8Array(b))}const e=enc.flush();if(e.length)out.push(new Uint8Array(e));return out}
+function recJoin(){
+ const parts=[],at={};let t=0;
+ spQ().forEach((q,qi)=>{const x=REC[qi],r=S.sp.rec[qi];if(!r||!x)return;if(parts.length){parts.push(...mp3Lang(GAP));t+=GAP}const d=x.buf.byteLength/8000;parts.push(x.buf);at[qi]=[Math.round(t),Math.round(t+d)];t+=d});
+ return {blob:new Blob(parts,{type:'audio/mpeg'}),at:at,dur:Math.round(t)};
+}
+/* tải file đã nối lên Drive, nhận một link; bộ bản ghi chưa đổi thì không gửi lại */
 async function recUpload(sy){
- await recReady;
- for(let qi=0;qi<spQ().length;qi++){
-  const r=S.sp.rec[qi];if(r&&r.url)continue;if(!r&&PREVIEW)continue;const x=REC[qi];if(!r||!x)throw new Error(`thiếu bản ghi âm câu ${qi+1}`);
-  sy('warn',`Đang tải bản ghi âm câu ${qi+1}/${spQ().length} lên Drive của thầy… Em đừng đóng trang.`);
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),150000);let j;
-  try{const res=await fetch(AUDIO_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'shadowing',lesson:`${S.nm.trim().slice(0,24)} - Speaking Ngày ${D.day} - Câu ${qi+1}`,mime:x.mime,ext:x.ext,audio:await b64Of(x.buf),submittedAt:new Date().toLocaleString('vi-VN'),timeSpent:`ghi âm ${mmss(r.dur)}`})});j=await res.json()}
-  catch(e){throw new Error(`chưa tải được bản ghi âm câu ${qi+1}`)}finally{clearTimeout(tm)}
-  if(!j||!j.url)throw new Error(`bản ghi âm câu ${qi+1}: ${j&&j.error||'máy chủ không trả link'}`);
-  if(S.sp.rec[qi]===r){r.url=j.url;save()}
- }
+ await recReady;if(recAu())return;
+ if(recNow||recBusy!=null)throw new Error('bản ghi âm đang được lưu');
+ spQ().forEach((q,qi)=>{if(!(S.sp.rec[qi]&&REC[qi])&&!PREVIEW)throw new Error(`thiếu bản ghi âm câu ${qi+1}`)});
+ if(!spQ().some((q,qi)=>S.sp.rec[qi]&&REC[qi]))return;
+ sy('warn','Đang nối các câu trả lời thành một file ghi âm và tải lên Drive của thầy… Em đừng đóng trang.');
+ const k=recSig(),x=recJoin(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),180000);let j;
+ try{const res=await fetch(AUDIO_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'shadowing',lesson:`${S.nm.trim().slice(0,30)} - Speaking Ngày ${D.day}`,mime:'audio/mpeg',ext:'mp3',audio:await b64Of(x.blob),submittedAt:new Date().toLocaleString('vi-VN'),timeSpent:`ghi âm ${mmss(x.dur)}`})});j=await res.json()}
+ catch(e){throw new Error('chưa tải được file ghi âm')}finally{clearTimeout(tm)}
+ if(!j||!j.url)throw new Error(`file ghi âm: ${j&&j.error||'máy chủ không trả link'}`);
+ if(k!==recSig())throw new Error('bản ghi âm vừa được thay đổi');
+ S.sp.au={url:j.url,k:k,at:x.at,dur:x.dur};save();
 }
 const recClear=()=>Promise.all(spQ().map((q,qi)=>idbDo('readwrite',st=>st.delete(rkey(qi))).catch(()=>{})));
 
@@ -632,7 +643,7 @@ function buildReport(){
  (Q.order||[]).slice().sort((a,b)=>qInfo(a).wi-qInfo(b).wi).forEach(id=>{const {type,wi}=qInfo(id);h+=`<tr><td>${esc(D.words[wi].w)}${D.words[wi].new?'':' (ôn lần '+D.words[wi].r+')'}</td><td>${{mean:'Nghĩa',listen:'Nghe chọn',fill:'Điền từ'}[type]}</td><td>${Q.first[id]?'Đúng':'Sai'}</td><td>${((Q.hist||[]).find(x=>x.id===id&&x.ok)||{}).r||'chưa'}</td><td>${Q.tries[id]||0}</td><td>${Q.touts[id]||0}</td><td>${(Q.hist||[]).filter(x=>x.id===id).map(x=>esc(x.a)+(x.ok?' (đúng)':' (sai)')).join('; ')}</td></tr>`});
  h+=`</table>${SW.length?`<h4>Câu học viên tự đặt</h4><table>${SW.map(i=>`<tr><td style="width:24%">${esc(D.words[i].w)}</td><td>${esc((S.sent||{})[i]||'')}</td></tr>`).join('')}</table>`:''}`;
  if(LF.length){h+=`<h4>Nghe và điền</h4><table><tr><th>Từ</th><th>Câu</th><th>Học viên điền</th><th>Đáp án</th></tr>${LF.map(i=>{const ps=lfParts(i);return `<tr><td>${esc(D.words[i].w)}</td><td>${esc(D.words[i].s)}</td><td>${ps.filter(o=>o.b!=null).map(o=>esc(((S.lf||{})[i]||[])[o.k]||'')).join(' / ')}</td><td>${ps.filter(o=>o.b!=null).map(o=>esc(o.b)).join(' / ')}</td></tr>`}).join('')}</table>`}
- if(SP.length){h+=`<h4>Nói: nghe và lặp lại</h4><p>${SP.map(i=>esc(D.words[i].w)+': '+(((S.sp||{}).rep||{})[i]?'đã tick':'chưa tick')).join('; ')}</p><h4>Speaking Part 1</h4>${spQ().map((q,qi)=>`<p><b>${esc(q.q)}</b></p><p><i>Dàn ý:</i> ${esc(((S.sp.out||{})[qi])||'')}</p>${((S.sp.rec||{})[qi]||{}).url?`<p><i>Ghi âm trả lời (${mmss(S.sp.rec[qi].dur)}):</i> <a href="${esc(S.sp.rec[qi].url)}">Bấm vào đây để nghe ghi âm câu ${qi+1}</a></p><p style="font-size:12px"><a href="${esc(S.sp.rec[qi].url)}">${esc(S.sp.rec[qi].url)}</a></p>`:'<p><i>Ghi âm trả lời:</i> chưa có</p>'}`).join('')}`}
+ if(SP.length){h+=`<h4>Nói: nghe và lặp lại</h4><p>${SP.map(i=>esc(D.words[i].w)+': '+(((S.sp||{}).rep||{})[i]?'đã tick':'chưa tick')).join('; ')}</p><h4>Speaking Part 1</h4>${recAu()?`<p><b>Ghi âm câu trả lời</b> (bấm vào link để nghe, 1 file chung cho cả bài, dài ${mmss(recAu().dur)}):</p><p><a href="${esc(recAu().url)}">${esc(recAu().url)}</a></p>`:'<p><b>Ghi âm câu trả lời:</b> chưa có</p>'}${spQ().map((q,qi)=>{const t=recAu()&&recAu().at[qi];return `<p><b>Câu ${qi+1}. ${esc(q.q)}</b></p><p><i>Dàn ý:</i> ${esc(((S.sp.out||{})[qi])||'')}</p><p><i>Trong file ghi âm:</i> ${t?`từ ${mmss(t[0])} đến ${mmss(t[1])}`:'chưa có'}</p>`}).join('')}`}
  $('report').innerHTML=h;return `${D.lesson}: dung ngay lan dau ${f1}/${n}`;
 }
 const SUBMIT_URL="https://script.google.com/macros/s/AKfycbzoROpt5qHFJA_BPGLoggJqk6Jx4MOtS6rmQv0UK3RDnIFhRX2dLGoxHXcX0hB8Fvzs/exec";let busy=false;
