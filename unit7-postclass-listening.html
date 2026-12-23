@@ -194,7 +194,7 @@ DATA.tasks.forEach((t, ti) => {
     h += '<div class="passage"><div class="pt">' + (t.passage_title||'') + '</div>' + body + '</div>';
   }
   if (t.model) h += '<div class="passage"><div class="pt">MODEL ANSWER</div>' + t.model.map(x => '<p>' + x + '</p>').join('') + '</div>';
-  if (t.wordbox) h += '<div class="wordbox">' + t.wordbox.map(w => '<span>' + w + '</span>').join('') + '</div>';
+  if (t.wordbox) h += '<div class="wordbox">' + t.wordbox.map(w => '<span style="display:inline-block;background:#EEF2F7;border-radius:6px;padding:4px 10px;margin:3px 6px 3px 0;font-size:15px">' + w + '</span>').join(' ') + '</div>';
   if (t.predict) h += '<div class="predict">Phần này CHƯA nghe. Chỉ đọc đề, gạch chân từ khoá và đoán loại từ.</div>';
   if (t.image) h += '<figure class="figure"><img src="' + MEDIA[t.image] + '" alt="">' +
     (t.image_cap ? '<figcaption>' + t.image_cap + '</figcaption>' : '') + '</figure>';
