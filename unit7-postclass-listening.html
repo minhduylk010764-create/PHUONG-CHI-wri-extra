@@ -1009,6 +1009,8 @@ if (SUBMIT_IN_LAST) {
   sz.style.marginTop = '28px';
 }
 load();
+/* bài đã đạt ở bản cũ thì mở luôn tab kế tiếp, kể cả tab mới thêm sau này */
+DATA.tasks.forEach((t, i) => { if ((state.first[t.id] || 0) >= 70) unlock(i + 1); });
 predRestore();
 drillRestore();
 DATA.tasks.filter(t => t.kind === 'lisvocab').forEach(lvRestore);
