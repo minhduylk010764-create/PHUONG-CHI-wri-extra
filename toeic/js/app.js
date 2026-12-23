@@ -1,11 +1,12 @@
 'use strict';
-/* Khung chung cho cả 8 tuần. Nội dung nằm ở data/weekN.js */
+/* Khung chung cho cả 16 tuần. Nội dung nằm ở data/weekN.js */
 const GV=/[?&]gv=1/.test(location.search)||!!window.GVPREVIEW;
 const THU=!!window.NOPTHU; /* file nộp thử của giáo viên: ghi 2 mục mỗi bài rồi nộp thật */
 const KEY=(GV?'gv-':THU?'thu-':'')+'toeic300v2:'+location.pathname.replace(/index\.html$/,'');
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec';
 const SRS_GAP=[1,2,4,7];              /* ôn sau 1, 3, 7, 14 ngày kể từ hôm học */
-const SRS_CAP=60, LIMIT=3, SLOW_WEEKS=2;
+const SRS_CAP=60, LIMIT=3, SLOW_WEEKS=4;
+if(TOEIC.plan)TOEIC.plan(GV||THU?{}:(()=>{try{return JSON.parse(localStorage.getItem(KEY)).days||{}}catch(e){return{}}})());
 const DAYS=[].concat(...Object.values(TOEIC.weeks).map(w=>w.days));
 const ITEMS={};DAYS.forEach(d=>(d.items||[]).forEach(i=>ITEMS[i.id]=i));
 const TAGS=['Từ mới chưa biết','Biết mặt chữ nhưng sai trọng âm','Không tách được nối âm / nuốt âm cuối','Bị lạ giọng Anh – Úc'];
@@ -76,11 +77,11 @@ function blindAdd(id,tag,how){const b=S.blind[id]||(S.blind[id]={tags:[0,0,0,0],
 /* ---------- định tuyến ---------- */
 let view='';
 function setView(v){view=v;requestAnimationFrame(applyHL)}
-function unlocked(i){if(GV||i===0)return true;const p=S.days[DAYS[i-1].id];return !!(p&&p.done)}
+function unlocked(i){if(GV||i===0||Object.keys((S.days[DAYS[i].id]||{}).ok||{}).length)return true;const p=S.days[DAYS[i-1].id];return !!(p&&p.done)}
 function topbar(){$('#top').innerHTML=`<div class="bar"><a class="brand" href="#lich-hoc">Tai trước, chữ sau</a>${GV?'<span class="gv">Bản xem thử của giáo viên</span>':''}<a href="#lich-hoc">Lịch học</a><a href="#diem-diec">Điểm điếc</a><span id="saved">${savedMsg}</span></div>`}
 function route(){
  $('#main').classList.remove('focus');stop();recStop();KEYS={};clearTimeout(Q.t);cancelAnimationFrame(Q.raf);topbar();const h=location.hash.slice(1);curDay=null;window.scrollTo(0,0);
- const m=h.match(/^(w\d+d\d+)-?(\d*)$/),a=m?m[1]:h,b=m?m[2]:'';
+ const m=h.match(/^(w\d+d\d+[ab]?)-?(\d*)$/),a=m?m[1]:h,b=m?m[2]:'';
  const i=DAYS.findIndex(d=>d.id===a);
  if(a==='diem-diec')return pageBlind();
  if(i>=0){if(!unlocked(i)||!S.name.trim()&&!GV){location.hash='#lich-hoc';return}curDay=DAYS[i];return pageDay(curDay,b)}
@@ -93,7 +94,7 @@ function pageHome(){
  const next=DAYS.findIndex(d=>!(S.days[d.id]||{}).done),n=next<0?null:DAYS[next],dq=due().length,bl=Object.values(S.blind).filter(b=>!b.fixed).length;
  const cw=n?n.week:DAYS[DAYS.length-1].week;
  $('#main').innerHTML=`<section class="hero"><div><h1>Học từ vựng TOEIC bằng tai</h1>
- <p>Mỗi buổi 20 cụm, khoảng 45 đến 55 phút. Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ.</p>
+ <p>Mỗi buổi 10 cụm mới, khoảng 50 đến 60 phút kể cả phần làm sách. Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ.</p>
  <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>
  <p>${n?`<button class="btn" id="go">${(S.days[n.id]||{}).start?'Học tiếp':'Bắt đầu'} ${n.type==='review'?'buổi tổng ôn':'Ngày '+n.day}</button>`:'<b>Em đã học xong phần đang mở. Mỗi ngày em vẫn vào đây ôn các cụm đến hạn.</b>'}</p>
  <p class="mute">${dq?`Hôm nay có ${dq} cụm đến hạn ôn.`:'Hôm nay chưa có cụm nào đến hạn ôn.'} ${bl?`Em còn ${bl} điểm điếc.`:''}${Object.keys(S.srs).length?` Đã gặp ${Object.keys(S.srs).length} cụm, trong đó ${Object.values(S.srs).filter(c=>c.st>=4).length} cụm đã ôn đủ 4 lần.`:''}</p>${!n&&dq?'<p><button class="btn" id="rv">Ôn ngay</button></p>':''}</div>
@@ -105,7 +106,7 @@ function pageHome(){
  <section class="card"><h2>Trước khi học</h2><p>Đeo tai nghe có micro. Cuối mỗi bài em ghi âm giọng mình, nên khi trình duyệt hỏi quyền dùng micro, em bấm <b>Cho phép</b>. <b>Tắt Unikey</b> hoặc chuyển sang bàn phím tiếng Anh để không bị nhảy dấu khi chép chính tả.</p>
  <p>Tốc độ luôn là 1.0x như đề thi. Bài tự lưu trên đúng máy và trình duyệt này, nên hãy học cố định một máy. Nếu phải đổi máy, em dùng nút sao lưu bên dưới. File sao lưu không chứa bài ghi âm.</p>
  <div class="row"><button class="btn sec" id="ex">Tải file sao lưu</button><button class="btn sec" id="im">Khôi phục từ file</button><button class="btn sec" id="rs">Xóa hết, học lại từ đầu</button><input type="file" id="imf" accept=".json" hidden></div></section>
- <h2>Lộ trình 8 tuần</h2><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Làm thêm, nếu có sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div>`;
+ <h2>Lộ trình 16 tuần</h2><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div>`;
  $('#nm').oninput=e=>{S.name=e.target.value;save()};
  const need=()=>{if(S.name.trim().length<2&&!GV){note('Em nhập họ tên trước nhé.');$('#nm').focus();window.scrollTo(0,0);return false}return true};
  if($('#go'))$('#go').onclick=()=>{if(need())location.hash='#'+n.id};
@@ -113,7 +114,7 @@ function pageHome(){
  $$('a.day').forEach(a=>a.onclick=e=>{if(!need())e.preventDefault()});
  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toeic-sao-luu-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
  $('#im').onclick=()=>$('#imf').click();
- $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.v!==1||!o.srs||!o.days)throw 0;if(!confirm('Thay toàn bộ tiến độ trên máy này bằng file sao lưu?'))return;S=Object.assign({v:1,name:'',srs:{},blind:{},days:{},hl:{}},o);save();route()}).catch(()=>note('File này không phải file sao lưu của trang.'))};
+ $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.v!==1||!o.srs||!o.days)throw 0;if(!confirm('Thay toàn bộ tiến độ trên máy này bằng file sao lưu?'))return;S=Object.assign({v:1,name:'',srs:{},blind:{},days:{},hl:{}},o);save();location.reload()}).catch(()=>note('File này không phải file sao lưu của trang.'))};
  $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ trên máy này? Việc này không hoàn tác được.')){try{localStorage.removeItem(KEY)}catch(e){}rclear().then(()=>{location.hash='#lich-hoc';location.reload()})}};
  if(window.GVPREVIEW)['ex','im','rs'].forEach(i=>$('#'+i).hidden=true);
  setView('home');
@@ -125,7 +126,7 @@ function pageReview(){ /* ôn tự do khi đã hết bài mới */
 }
 
 /* ---------- trang ngày học ---------- */
-const STEPS={learn:[['Khởi động','4–9 phút'],['Nạp 20 cụm','18–20 phút'],['Chép chính tả','11 phút'],['Part 1 như đề thi','5 phút'],['Chốt phản xạ','6 phút'],['Làm sách','10–12 phút'],['Nộp bài','']],review:[['Ôn đến hạn','9 phút'],['Mini-test Part 1','6 phút'],['Quét điểm điếc','16 phút'],['Tổng kết tuần','5 phút'],['Làm sách','10–12 phút'],['Nộp bài','']]};
+const STEPS={learn:[['Khởi động','4–9 phút'],['Nạp cụm mới','9–10 phút'],['Chép chính tả','6 phút'],['Part 1 như đề thi','3 phút'],['Chốt phản xạ','3 phút'],['Làm sách','20–25 phút'],['Nộp bài','']],review:[['Ôn đến hạn','9 phút'],['Mini-test Part 1','6 phút'],['Quét điểm điếc','16 phút'],['Tổng kết tuần','5 phút'],['Làm sách','20–25 phút'],['Nộp bài','']]};
 function pageDay(d,b){
  const st=DS(d.id),steps=STEPS[d.type],can=i=>GV||i===0||st.ok[i-1];
  let cur=b!=null&&b!==''?+b-1:steps.findIndex((_,i)=>!st.ok[i]);if(cur<0)cur=steps.length-1;if(!can(cur))cur=steps.findIndex((_,i)=>!st.ok[i]);
@@ -159,7 +160,7 @@ function bBook(el,d,st,fin){
 
 /* ---------- câu hỏi nghe chọn (dùng chung) ---------- */
 const Q={t:0,raf:0};
-/* Tuần 1–2: 70% Mỹ, 30% Anh và Úc. Từ Tuần 3: 50/25/25 */
+/* Tuần 1–4 (id w1, w2): 70% Mỹ, 30% Anh và Úc. Từ Tuần 5: 50/25/25 */
 const curWeek=()=>Math.max(1,...Object.keys(S.days).map(k=>+(/^w(\d+)/.exec(k)||[0,1])[1]));
 function mixAcc(){const r=Math.random(),u=curWeek()<=2?.7:.5;return r<u?'us':r<u+(1-u)/2?'uk':'au'}
 function distract(it,pool){const ask=it.ask||it.tags,o=[],pick=(l,strict)=>{for(const x of l){if(o.length===3)return;if(o.includes(x)||x.id===it.id||x.tags.some(t=>ask.includes(t)))continue;if(strict&&o.some(y=>y.tags.some(t=>x.tags.includes(t))))continue;o.push(x)}};
@@ -343,7 +344,7 @@ function bDict(el,d,st,fin){dictation(el,B(st,'dict',()=>({})),d.dict,{slow:d.we
 /* Block 5 */
 function bFinal(el,d,st,fin){runQuiz(el,B(st,'final',()=>({})),d.items.map(i=>imgQ(i,d.items.concat(known()))),{intro:`Nghe lại ${d.items.length} cụm vừa học, chọn đúng ảnh trong 3 giây.`,score:(q,ok)=>{if(!ok)srsHit(q.id,false)},done:fin,next:'Hoàn thành buổi học'})}
 
-/* Part 1 như đề thật: 6 câu mỗi ngày, gắn với cụm hôm đó; Thứ 7 là mini-test */
+/* Part 1 như đề thật: 3 câu mỗi buổi 10 cụm, gắn với cụm hôm đó; Thứ 7 là mini-test */
 const P1=d=>d.part1||d.minitest;
 function bMini(el,d,st,fin){
  const p=B(st,'mini',()=>({i:0,a:[]})),T=P1(d),N=T.length;KEYS={};
@@ -355,7 +356,7 @@ function bMini(el,d,st,fin){
   const say=k=>{bs.forEach((b,j)=>b.classList.toggle('now',j===k));play(q.audio[k],{fail:()=>{$('#fb').innerHTML='<button class="btn" id="rp">Tiếp tục nghe</button>';$('#rp').onclick=()=>{$('#fb').innerHTML='';say(k)}},end:()=>{if(k<3)Q.t=setTimeout(()=>say(k+1),700);else{bs.forEach(b=>b.classList.remove('now'));const t0=performance.now(),f=()=>{const r=1-(performance.now()-t0)/5000;if(!$('#ck'))return;$('#ck').style.transform=`scaleX(${Math.max(0,r)})`;if(r<=0){if(!done){done=true;p.a[p.i]=ch;p.i++;if(ch!==q.answer)srsHit(q.ref,false);save();ask()}return}Q.raf=requestAnimationFrame(f)};f()}}})};
   Q.t=setTimeout(()=>say(0),900)}
  function review(){const ok=T.filter((q,i)=>p.a[i]===q.answer).length;
-  el.innerHTML=`<div class="card"><h2>${ok}/${N} câu Part 1</h2><p>${ok>=4?'Em đã chạm mốc của tuần '+d.week+'.':'Mốc của tuần '+d.week+(d.week>1?' là 4 đến 5/6.':' là 4/6.')} Em nghe lại từng câu bên dưới để tìm chỗ bị bẫy.${ok<N&&d.part1?' Cụm của câu sai sẽ quay lại trong phần ôn ngày mai.':''}</p></div>${T.map((q,i)=>`<div class="card learn"><img src="${F(q.image)}" alt=""><div><h3>Câu ${i+1}: ${p.a[i]===q.answer?'đúng':p.a[i]==null?'chưa chọn':'sai, em chọn '+'ABCD'[p.a[i]]}</h3>${q.options.map((t,k)=>`<p class="row"><button class="btn sec" data-s="${q.audio[k]}">${'ABCD'[k]}</button><span lang="en" style="${k===q.answer?'font-weight:700;color:var(--ok)':k===p.a[i]?'color:var(--bad)':''}">${esc(t)}</span></p>`).join('')}<p>${q.trap?`<b>Bẫy: ${esc(q.trap)}.</b> `:''}${ipa(q.why)}</p></div></div>`).join('')}<button class="btn auto" id="ok">${d.part1?'Sang phần tiếp theo':'Sang quét điểm điếc'}</button>`;
+  el.innerHTML=`<div class="card"><h2>${ok}/${N} câu Part 1</h2><p>${d.part1?'':ok>=4?'Em đã chạm mốc của tuần '+d.week+'.':'Mốc của tuần '+d.week+(d.week>2?' là 4 đến 5/6.':' là 4/6.')} Em nghe lại từng câu bên dưới để tìm chỗ bị bẫy.${ok<N&&d.part1?' Cụm của câu sai sẽ quay lại trong phần ôn ngày mai.':''}</p></div>${T.map((q,i)=>`<div class="card learn"><img src="${F(q.image)}" alt=""><div><h3>Câu ${i+1}: ${p.a[i]===q.answer?'đúng':p.a[i]==null?'chưa chọn':'sai, em chọn '+'ABCD'[p.a[i]]}</h3>${q.options.map((t,k)=>`<p class="row"><button class="btn sec" data-s="${q.audio[k]}">${'ABCD'[k]}</button><span lang="en" style="${k===q.answer?'font-weight:700;color:var(--ok)':k===p.a[i]?'color:var(--bad)':''}">${esc(t)}</span></p>`).join('')}<p>${q.trap?`<b>Bẫy: ${esc(q.trap)}.</b> `:''}${ipa(q.why)}</p></div></div>`).join('')}<button class="btn auto" id="ok">${d.part1?'Sang phần tiếp theo':'Sang quét điểm điếc'}</button>`;
   $$('[data-s]').forEach(b=>b.onclick=()=>play(b.dataset.s));$('#ok').onclick=KEYS.Enter=fin;setView(d.id+'/mini')}
 }
 function bBlind(el,d,st,fin){
@@ -367,7 +368,7 @@ function bBlind(el,d,st,fin){
 function weekStats(w){const ds=DAYS.filter(x=>x.week===w&&x.type==='learn');return ds.map(x=>{const b=(S.days[x.id]||{b:{}}).b,f=b.final&&b.final.q,t=b.dict&&b.dict.r;return{d:x,fo:f?Object.values(f.first).filter(Boolean).length:null,fn:f?f.list.length:0,dc:t?Object.values(t).filter(r=>r.ok).length:null,dn:t?Object.keys(t).length:0,p1:b.mini&&b.mini.i>=x.part1.length?x.part1.filter((q,i)=>b.mini.a[i]===q.answer).length:null,pn:x.part1.length}})}
 function bWeek(el,d,st,fin){
  const T=weekStats(d.week),bl=Object.keys(S.blind).filter(i=>ITEMS[i]),c=[0,0,0,0];bl.forEach(i=>S.blind[i].tags.forEach((n,k)=>c[k]+=n));const mx=Math.max(1,...c),top=c.indexOf(Math.max(...c));
- const adv=['Em học lại phần Nạp 20 cụm của các cụm bên dưới trước khi chép chính tả.','Em bấm nhại nhiều hơn và gõ tay theo âm tô cam trên bản đồ âm.','Em mở lại phần Nạp 20 cụm và nhại chậm từng chỗ có dấu nối trên bản đồ âm.','Em bấm qua lại ba giọng Mỹ, Anh, Úc ở phần Nạp 20 cụm, mỗi cụm ít nhất 3 vòng.'];
+ const adv=['Em học lại phần Nạp cụm mới của các cụm bên dưới trước khi chép chính tả.','Em bấm nhại nhiều hơn và gõ tay theo âm tô cam trên bản đồ âm.','Em mở lại phần Nạp cụm mới và nhại chậm từng chỗ có dấu nối trên bản đồ âm.','Em bấm qua lại ba giọng Mỹ, Anh, Úc ở phần Nạp cụm mới, mỗi cụm ít nhất 3 vòng.'];
  el.innerHTML=`<div class="card"><h2>Kết quả tuần ${d.week}</h2><div class="tw"><table><thead><tr><th>Ngày</th><th>Chép chính tả, đúng lần đầu</th><th>Part 1</th><th>Chốt phản xạ, đúng lần đầu</th></tr></thead><tbody>${T.map(r=>`<tr><td>${r.d.day}. ${esc(r.d.title)}</td><td>${r.dc==null?'Chưa làm':r.dc+'/'+r.dn}</td><td>${r.p1==null?'Chưa làm':r.p1+'/'+r.pn}</td><td>${r.fo==null?'Chưa làm':r.fo+'/'+r.fn}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="card"><h2>Tai em hay hụt ở đâu</h2>${c.some(Boolean)?`<div class="tw"><table>${TAGS.map((t,i)=>`<tr><td style="width:46%">${t}</td><td><div class="prog" style="margin:8px 0"><i style="width:${100*c[i]/mx}%"></i></div></td><td>${c[i]}</td></tr>`).join('')}</table></div><p><b>Việc nên làm:</b> ${adv[top]}</p>`:'<p>Tuần này chưa ghi nhận điểm điếc nào.</p>'}</div>${blindList()}<button class="btn auto" id="ok">Sang nộp bài</button>`;
  bindBlind();$('#ok').onclick=KEYS.Enter=fin;setView(d.id+'/wk');
@@ -391,7 +392,7 @@ function report(d,st){
  h+=qz('Chốt phản xạ cuối buổi',b.final)+qz('Cặp âm dễ nhầm',b.pair)+qz('Ôn cụm đến hạn',b.srs);
  const c=[0,0,0,0],open=Object.keys(S.blind).filter(i=>ITEMS[i]&&!S.blind[i].fixed);Object.values(S.blind).forEach(x=>x.tags.forEach((n,k)=>c[k]+=n));
  h+=`<h4>Điểm điếc cộng dồn tới hôm nay</h4><table>${TAGS.map((t,i)=>`<tr><td>${t}</td><td>${c[i]}</td></tr>`).join('')}</table>${open.length?`<p><b>Câu còn hụt:</b></p><ul>${open.map(i=>`<li>${esc(ITEMS[i].dictation.full)}</li>`).join('')}</ul>`:''}`;
- const f=b.final&&b.final.q;return{h,s:[f&&`Chot phan xa ${Object.values(f.first).filter(Boolean).length}/${f.list.length}`,D.length&&`Chep chinh ta ${D.filter(i=>b.dict.r[i].ok).length}/${D.length}`,b.book&&b.book.done&&`Sach ${b.book.ok}/${b.book.n}`,b.mini&&`Part 1 ${P1(d).filter((q,i)=>b.mini.a[i]===q.answer).length}/6`,`${Math.max(1,Math.round(st.active/60000))} phut`].filter(Boolean).join(', ')};
+ const f=b.final&&b.final.q;return{h,s:[f&&`Chot phan xa ${Object.values(f.first).filter(Boolean).length}/${f.list.length}`,D.length&&`Chep chinh ta ${D.filter(i=>b.dict.r[i].ok).length}/${D.length}`,b.book&&b.book.done&&`Sach ${b.book.ok}/${b.book.n}`,b.mini&&`Part 1 ${P1(d).filter((q,i)=>b.mini.a[i]===q.answer).length}/${P1(d).length}`,`${Math.max(1,Math.round(st.active/60000))} phut`].filter(Boolean).join(', ')};
 }
 const RCSS=`<style>.rpt{font:13px/1.45 'Source Sans Pro',Arial,sans-serif;color:#111;width:190mm}.rpt h3{font-size:19px;margin:0 0 6px}.rpt h4{font-size:15px;margin:14px 0 4px}.rpt table{width:100%;border-collapse:collapse;font-size:12px}.rpt td,.rpt th{border:1px solid #bbb;padding:3px 6px;text-align:left;color:#111}.rpt tr,.rpt h4,.rpt .g{page-break-inside:avoid}.rpt a.lb{display:inline-block;background:#0f4a56;color:#fff;font-size:15px;font-weight:700;padding:8px 16px;border-radius:6px;text-decoration:none}.rpt .u{font-size:11px;word-break:break-all;margin:4px 0 8px}</style>`;
 function lib(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html2pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('không tải được bộ tạo PDF'));document.head.appendChild(s)})}
@@ -403,7 +404,7 @@ function bSubmit(el,d,st){
  <p>${lack.length?`<b>Còn ${lack.length} bài chưa ghi âm đủ nên chưa nộp được.</b>`:'Khi nộp, trang gộp tất cả bài ghi âm thành một file và gắn vào PDF.'}</p>
  <p class="tip">Bấm Nộp bài, copy link rồi dán vào ô nộp bài trên sheet bài tập, đúng dòng bài tập của em.</p>
  <div class="row"><button class="btn" id="send" ${lack.length&&!GV?'disabled':''}>${st.link?'Nộp lại':'Nộp bài'}</button><button class="btn sec" id="dl">Tải PDF về máy</button>${lack.length?'':'<button class="btn sec" id="dm">Tải file ghi âm về máy</button>'}</div><div id="msg" aria-live="polite"></div><div id="lk"></div></div>
- ${nxt&&(st.done||GV)?`<div class="card"><h3>Buổi tiếp theo: ${esc(nxt.title)}</h3><p>Nên để sang ngày mai. Trí nhớ cần một đêm để giữ lại 20 cụm vừa học.</p><a href="#${nxt.id}">Xem buổi tiếp theo</a></div>`:''}`;
+ ${nxt&&(st.done||GV)?`<div class="card"><h3>Buổi tiếp theo: ${esc(nxt.title)}</h3><p>Nên để sang ngày mai. Trí nhớ cần một đêm để giữ lại các cụm vừa học.</p><a href="#${nxt.id}">Xem buổi tiếp theo</a></div>`:''}`;
  $$('[data-g]').forEach(b=>b.onclick=()=>{window.scrollTo(0,0);recStep(el,d,st,+b.dataset.g,again,true)});
  const say=(c,t)=>{if($('#msg'))$('#msg').innerHTML=`<div class="fb ${c}">${esc(t)}</div>`},show=()=>{if(!st.link||!$('#lk'))return;$('#lk').innerHTML=`<label for="lkv"><b>Link bài làm (PDF, đã có bài ghi âm bên trong)</b></label><div class="row"><input id="lkv" class="txt" readonly value="${esc(st.link)}"><button class="btn" id="cp">Copy link</button></div><p class="tip">Copy link này rồi dán vào ô nộp bài trên sheet bài tập, đúng dòng bài tập của em.</p>`;$('#cp').onclick=()=>{$('#lkv').select();(navigator.clipboard?navigator.clipboard.writeText(st.link):Promise.reject()).then(()=>{$('#cp').textContent='Đã copy'},()=>{document.execCommand('copy');$('#cp').textContent='Đã copy'})}};show();
  const mk=()=>{const r=report(d,st);return lib().then(()=>{const w=html2pdf().set({margin:8,filename:`TOEIC-${d.id}.pdf`,image:{type:'jpeg',quality:.9},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','avoid-all']},enableLinks:true}).from(RCSS+'<div class="rpt">'+r.h+'</div>');return[w,r.s]})};
@@ -445,5 +446,5 @@ menu.onmousedown=e=>e.preventDefault();
 menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!hs)return;const c=+b.dataset.c,out=[];(S.hl[hs.k]||[]).forEach(h=>{if(h.e<=hs.s||h.s>=hs.e)return out.push(h);if(h.s<hs.s)out.push({s:h.s,e:hs.s,c:h.c});if(h.e>hs.e)out.push({s:hs.e,e:h.e,c:h.c})});if(c)out.push({s:hs.s,e:hs.e,c});S.hl[hs.k]=out;save();getSelection().removeAllRanges();applyHL();closeMenu()});
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#hlmenu')&&e.button!==2)closeMenu()});addEventListener('scroll',closeMenu,true);
 
-if(THU){const s=DS('w1d1');S.name=S.name||'Thầy nộp thử';for(let k=0;k<5;k++)s.ok[k]=1;if(!s.start)s.start=Date.now();s.done=s.done||Date.now();if(!/nop|w1d1-7/.test(location.hash))history.replaceState(null,'','#w1d1-6')}
+if(THU){const s=DS(DAYS[0].id);S.name=S.name||'Thầy nộp thử';for(let k=0;k<6;k++)s.ok[k]=1;if(!s.start)s.start=Date.now();s.done=s.done||Date.now();if(!/nop|w1d1a-7/.test(location.hash))history.replaceState(null,'','#w1d1a-7')}
 route();
