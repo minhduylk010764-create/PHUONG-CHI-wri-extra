@@ -111,6 +111,18 @@ button.ghost{font:inherit;font-weight:600;background:#fff;color:var(--navy);bord
 .hlmsg{font-size:13px;color:#92400E;margin-left:4px}
 .inl{min-width:0 !important;padding:3px 6px;margin:2px 4px;font-size:15px}input.inl{width:150px}select.inl{width:120px}
 .step{line-height:2.1}
+.dock{position:sticky;top:0;z-index:30;background:#fff;padding:6px 0 4px;border-bottom:2px solid var(--navy);box-shadow:0 6px 10px -8px rgba(0,0,0,.35);margin-bottom:10px}
+.dock .audiobox{margin:0 0 6px;padding:8px 14px}
+.dock .audiobox .at{display:inline-block;margin:0 12px 0 0}
+.dock .audiobox .ah{display:inline;margin-left:8px}
+.dock .wordbox{margin:0;padding:6px 10px}
+.twocol{display:block}
+.twocol .tcR .item:first-child{border-top:0}
+@media(min-width:900px){
+ .twocol{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+ .twocol .tcL{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:6px}
+ .twocol .tcL .figure img{max-height:46vh;object-fit:contain}
+}
 </style></head><body>
 
 <div class="wrap">
@@ -178,6 +190,29 @@ const tabsEl = document.getElementById('tabs'), panelsEl = document.getElementBy
 const norm = s => String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?"()]/g,'').replace(/\s+/g,' ').trim();
 const words = s => (String(s||'').trim().match(/[^\s]+/g)||[]).length;
 
+function layoutPanel(t, p){
+  if (t.kind !== 'items' || t.layout === 'split') return;
+  const kids = [...p.children], has = (c, x) => c.classList.contains(x);
+  const items = kids.filter(c => has(c, 'item'));
+  if (t.inline) {
+    const dockNodes = kids.filter(c => has(c, 'audiobox') || has(c, 'wordbox'));
+    if (!dockNodes.length) return;
+    const dock = document.createElement('div'); dock.className = 'dock';
+    dockNodes[0].before(dock);
+    dockNodes.forEach(n => dock.appendChild(n));
+    return;
+  }
+  if (!items.length) return;
+  const left = kids.filter(c => ['hlwarn','audiobox','figure','wordbox','passage','flow','predict','note'].some(x => has(c, x)));
+  if (!left.some(n => !has(n, 'note') && !has(n, 'hlwarn'))) return;
+  const grid = document.createElement('div'); grid.className = 'twocol';
+  const L = document.createElement('div'); L.className = 'tcL';
+  const R = document.createElement('div'); R.className = 'tcR';
+  items[0].before(grid);
+  grid.appendChild(L); grid.appendChild(R);
+  left.forEach(n => L.appendChild(n));
+  items.forEach(n => R.appendChild(n));
+}
 const inl = (t, x) => !t.inline ? x : x.replace(/<b>\((\d+)\)<\/b> _+/g, (m, n) => {
   const i = +n - 1, it = t.items[i], k = t.id + '_' + i;
   return it.type === 'select'
@@ -280,6 +315,7 @@ DATA.tasks.forEach((t, ti) => {
        '<span style="color:#64748B;font-size:14px">Làm đúng từ 70% trở lên để mở phần tiếp theo.</span></div>' +
        '<div class="result" id="res' + ti + '"></div>';
   p.innerHTML = h;
+  layoutPanel(t, p);
   panelsEl.appendChild(p);
 });
 
