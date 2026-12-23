@@ -103,6 +103,12 @@ button.ghost{font:inherit;font-weight:600;background:#fff;color:var(--navy);bord
 .split h4{margin:14px 0 6px;color:var(--navy);font-size:16px}
 @media(max-width:860px){.split{grid-template-columns:1fr}.split .left{position:static;max-height:none}.split .right textarea.ans{min-height:50vh}}
 @media(max-width:640px){header h1{font-size:21px}.panel{padding:16px}input.ans,select.ans{min-width:100%}}
+.hlguide{background:#FFFBEB;border:2px solid #F59E0B;border-radius:10px;padding:13px 16px;margin:16px 0;color:#78350F}
+.hlguide b.t{color:#92400E;font-size:17px}
+.hlguide ol{margin:8px 0 8px 20px;padding:0}
+.hlwarn{background:#FEF2F2;border:2px solid var(--red);color:#991B1B;border-radius:9px;padding:10px 14px;margin:12px 0;font-weight:600;font-size:15px}
+.hlbtn{font:inherit;font-weight:700;font-size:14px;background:#FEF08A;color:#713F12;border:1px solid #CA8A04;border-radius:8px;padding:6px 13px;cursor:pointer;margin:6px 8px 0 0}
+.hlmsg{font-size:13px;color:#92400E;margin-left:4px}
 </style></head><body>
 
 <div class="wrap">
@@ -112,6 +118,12 @@ button.ghost{font:inherit;font-weight:600;background:#fff;color:var(--navy);bord
 </header>
 <div class="goal"><b>Mục tiêu:</b> Luyện dạng điền nhãn sơ đồ (diagram labelling) Section 4: từ chỉ hướng – vị trí – hình dạng, nghe paraphrase, và luyện trôi chảy bằng một đoạn shadowing ngắn.</div>
 <div class="saveinfo"><b>Bài của em được tự động lưu trên máy này.</b> Em có thể đóng trang giữa chừng, lúc nào mở lại đúng đường link này trên cùng máy tính thì mọi câu đã làm và bài đang viết dở vẫn còn nguyên. Góc dưới bên phải màn hình luôn hiện giờ lưu gần nhất. Chỉ khi bấm <i>Làm lại từ đầu</i> thì bài mới bị xoá.<br>Trang có ghi lại <b>giờ nộp</b> và <b>thời gian em ngồi làm bài</b> để gửi kèm cho thầy.</div>
+<div class="hlguide"><b class="t">Mới: tô màu keyword (highlight)</b>
+<div style="margin-top:4px"><b>BẮT BUỘC:</b> trước khi làm bất kỳ bài nghe nào, em phải tô màu (highlight) các keyword trong đề rồi mới bấm Nghe.</div>
+<ol><li>Bôi đen từ hoặc cụm từ trong đề (chạm đúp vào một từ cũng được).</li>
+<li>Bấm <b>chuột phải</b> (trên máy tính bảng hoặc điện thoại: bấm nút <b>Tô màu keyword</b> bên dưới).</li>
+<li>Chọn màu: vàng, xanh lá hoặc xanh dương. Chọn <i>Xoá tô màu</i> để bỏ.</li></ol>
+<button type="button" class="hlbtn" data-hlbtn="1">Tô màu keyword</button><span class="hlmsg"></span></div>
 <div class="idbox">
   <label for="sname">Họ tên học viên</label><input id="sname" placeholder="Ví dụ: Phương Chi">
   <span style="color:#64748B;font-size:14px">Điền tên trước khi làm bài — tên này sẽ hiện trên file nộp.</span>
@@ -186,6 +198,7 @@ DATA.tasks.forEach((t, ti) => {
   if (t.predict) h += '<div class="predict">Phần này CHƯA nghe. Chỉ đọc đề, gạch chân từ khoá và đoán loại từ.</div>';
   if (t.image) h += '<figure class="figure"><img src="' + MEDIA[t.image] + '" alt="">' +
     (t.image_cap ? '<figcaption>' + t.image_cap + '</figcaption>' : '') + '</figure>';
+  if (t.audio && t.kind !== 'shadow') h += '<div class="hlwarn">BẮT BUỘC: trước khi bấm Nghe, em phải tô màu (highlight) các keyword trong đề bằng cách bôi đen chữ rồi bấm chuột phải (hoặc bấm nút bên dưới).<br><button type="button" class="hlbtn" data-hlbtn="1">Tô màu keyword</button><span class="hlmsg"></span></div>';
   if (t.audio) {
     const mx = t.audio.maxPlays || 0;
     h += '<div class="audiobox" data-audio="' + t.id + '"><div class="at">' + t.audio.title + '</div>' +
@@ -368,7 +381,7 @@ function collect(){
   });
   state.name = document.getElementById('sname').value;
   state.hl = {};
-  document.querySelectorAll('.passage, .note, .wordbox').forEach((el,i) => { state.hl['p'+i] = el.innerHTML; });
+  document.querySelectorAll('.passage, .note, .wordbox, .step').forEach((el,i) => { state.hl['p'+i] = el.innerHTML; });
 }
 function save(){
   if (TEACHER_MODE) return;
@@ -390,7 +403,7 @@ function load(){
     state = Object.assign(state, s);
     Object.keys(s.answers||{}).forEach(k => setVal(k, s.answers[k]));
     document.getElementById('sname').value = s.name || '';
-    const els = document.querySelectorAll('.passage, .note, .wordbox');
+    const els = document.querySelectorAll('.passage, .note, .wordbox, .step');
     Object.keys(s.hl||{}).forEach(k => { const i = +k.slice(1); if (els[i]) els[i].innerHTML = s.hl[k]; });
   } catch(e){}
 }
@@ -412,7 +425,7 @@ const menu = document.getElementById('hlmenu');
 let hlRange = null;
 document.addEventListener('contextmenu', e => {
   if (e.target.closest('input, textarea, select')) return;
-  const zone = e.target.closest('.passage, .note, .wordbox, .q, .intro');
+  const zone = e.target.closest('.passage, .note, .wordbox, .q, .intro, .step');
   if (!zone) return;
   e.preventDefault();
   const sel = window.getSelection();
@@ -438,7 +451,7 @@ menu.addEventListener('click', e => {
   const c = b.dataset.c;
   if (c === 'none') {
     const anc = hlRange.commonAncestorContainer;
-    const root = (anc.nodeType === 1 ? anc : anc.parentNode).closest('.passage, .note, .wordbox, .q, .intro');
+    const root = (anc.nodeType === 1 ? anc : anc.parentNode).closest('.passage, .note, .wordbox, .q, .intro, .step');
     if (root) root.querySelectorAll('mark').forEach(m => {
       if (hlRange.intersectsNode(m)) m.replaceWith(document.createTextNode(m.textContent));
     });
@@ -449,6 +462,31 @@ menu.addEventListener('click', e => {
   window.getSelection().removeAllRanges();
   menu.style.display = 'none';
   save();
+});
+
+
+/* ---------- nút tô màu keyword (cho máy không có chuột phải) ---------- */
+let lastSel = null;
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0), n = r.commonAncestorContainer;
+  const el = n.nodeType === 1 ? n : n.parentNode;
+  if (el && el.closest && el.closest('.passage, .note, .wordbox, .q, .intro, .step')) lastSel = r.cloneRange();
+});
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-hlbtn]')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hlbtn]');
+  if (!b) return;
+  e.stopPropagation();
+  const msg = b.parentNode.querySelector('.hlmsg');
+  if (!lastSel || lastSel.collapsed) { if (msg) msg.textContent = 'Bôi đen từ/cụm từ trong đề trước, rồi bấm nút này.'; return; }
+  if (msg) msg.textContent = '';
+  hlRange = lastSel;
+  const rc = b.getBoundingClientRect();
+  menu.style.display = 'block';
+  menu.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - 170)) + 'px';
+  menu.style.top = Math.max(8, Math.min(rc.bottom + 4, window.innerHeight - 160)) + 'px';
 });
 
 /* ---------- audio ---------- */
