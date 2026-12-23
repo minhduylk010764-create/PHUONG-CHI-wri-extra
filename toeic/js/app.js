@@ -1,5 +1,5 @@
 'use strict';
-/* Khung chung cho cả 8 tuần. Nội dung nằm ở data/weekN.js */
+/* Khung chung cho cả 16 tuần. Nội dung nằm ở data/weekN.js */
 const GV=/[?&]gv=1/.test(location.search)||!!window.GVPREVIEW;
 const THU=!!window.NOPTHU; /* file nộp thử của giáo viên: ghi 2 mục mỗi bài rồi nộp thật */
 const KEY=(GV?'gv-':THU?'thu-':'')+'toeic300v2:'+location.pathname.replace(/index\.html$/,'');
@@ -93,7 +93,7 @@ function pageHome(){
  const next=DAYS.findIndex(d=>!(S.days[d.id]||{}).done),n=next<0?null:DAYS[next],dq=due().length,bl=Object.values(S.blind).filter(b=>!b.fixed).length;
  const cw=n?n.week:DAYS[DAYS.length-1].week;
  $('#main').innerHTML=`<section class="hero"><div><h1>Học từ vựng TOEIC bằng tai</h1>
- <p>Mỗi buổi 20 cụm, khoảng 45 đến 55 phút. Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ.</p>
+ <p>Mỗi buổi 20 cụm, khoảng 55 đến 65 phút kể cả phần làm sách. Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ.</p>
  <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>
  <p>${n?`<button class="btn" id="go">${(S.days[n.id]||{}).start?'Học tiếp':'Bắt đầu'} ${n.type==='review'?'buổi tổng ôn':'Ngày '+n.day}</button>`:'<b>Em đã học xong phần đang mở. Mỗi ngày em vẫn vào đây ôn các cụm đến hạn.</b>'}</p>
  <p class="mute">${dq?`Hôm nay có ${dq} cụm đến hạn ôn.`:'Hôm nay chưa có cụm nào đến hạn ôn.'} ${bl?`Em còn ${bl} điểm điếc.`:''}${Object.keys(S.srs).length?` Đã gặp ${Object.keys(S.srs).length} cụm, trong đó ${Object.values(S.srs).filter(c=>c.st>=4).length} cụm đã ôn đủ 4 lần.`:''}</p>${!n&&dq?'<p><button class="btn" id="rv">Ôn ngay</button></p>':''}</div>
@@ -105,7 +105,7 @@ function pageHome(){
  <section class="card"><h2>Trước khi học</h2><p>Đeo tai nghe có micro. Cuối mỗi bài em ghi âm giọng mình, nên khi trình duyệt hỏi quyền dùng micro, em bấm <b>Cho phép</b>. <b>Tắt Unikey</b> hoặc chuyển sang bàn phím tiếng Anh để không bị nhảy dấu khi chép chính tả.</p>
  <p>Tốc độ luôn là 1.0x như đề thi. Bài tự lưu trên đúng máy và trình duyệt này, nên hãy học cố định một máy. Nếu phải đổi máy, em dùng nút sao lưu bên dưới. File sao lưu không chứa bài ghi âm.</p>
  <div class="row"><button class="btn sec" id="ex">Tải file sao lưu</button><button class="btn sec" id="im">Khôi phục từ file</button><button class="btn sec" id="rs">Xóa hết, học lại từ đầu</button><input type="file" id="imf" accept=".json" hidden></div></section>
- <h2>Lộ trình 8 tuần</h2><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Làm thêm, nếu có sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div>`;
+ <h2>Lộ trình 16 tuần</h2><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div>`;
  $('#nm').oninput=e=>{S.name=e.target.value;save()};
  const need=()=>{if(S.name.trim().length<2&&!GV){note('Em nhập họ tên trước nhé.');$('#nm').focus();window.scrollTo(0,0);return false}return true};
  if($('#go'))$('#go').onclick=()=>{if(need())location.hash='#'+n.id};
@@ -445,5 +445,5 @@ menu.onmousedown=e=>e.preventDefault();
 menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!hs)return;const c=+b.dataset.c,out=[];(S.hl[hs.k]||[]).forEach(h=>{if(h.e<=hs.s||h.s>=hs.e)return out.push(h);if(h.s<hs.s)out.push({s:h.s,e:hs.s,c:h.c});if(h.e>hs.e)out.push({s:hs.e,e:h.e,c:h.c})});if(c)out.push({s:hs.s,e:hs.e,c});S.hl[hs.k]=out;save();getSelection().removeAllRanges();applyHL();closeMenu()});
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#hlmenu')&&e.button!==2)closeMenu()});addEventListener('scroll',closeMenu,true);
 
-if(THU){const s=DS('w1d1');S.name=S.name||'Thầy nộp thử';for(let k=0;k<5;k++)s.ok[k]=1;if(!s.start)s.start=Date.now();s.done=s.done||Date.now();if(!/nop|w1d1-7/.test(location.hash))history.replaceState(null,'','#w1d1-6')}
+if(THU){const s=DS('w1d1');S.name=S.name||'Thầy nộp thử';for(let k=0;k<6;k++)s.ok[k]=1;if(!s.start)s.start=Date.now();s.done=s.done||Date.now();if(!/nop|w1d1-7/.test(location.hash))history.replaceState(null,'','#w1d1-7')}
 route();
