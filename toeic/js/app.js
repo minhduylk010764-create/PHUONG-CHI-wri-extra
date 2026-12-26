@@ -98,6 +98,23 @@ function route(){
 addEventListener('hashchange',route);
 
 /* ---------- trang chủ ---------- */
+/* ---------- tiến độ trên cả lộ trình: 16 tuần x 6 buổi. Ngày 20 cụm học theo lịch cũ chiếm luôn ô của các buổi nó thay thế ---------- */
+function journey(){
+ const at=d=>(d.week-1)*6+(d.type==='review'?6:d.day),own=DAYS.map(d=>[at(d),d]).sort((a,b)=>a[0]-b[0]),last=Math.max(...Object.keys(TOEIC.weeks))*6,n=ROADMAP.length*6;
+ const slots=[...Array(n)].map((_,i)=>{const o=i<last?own.filter(x=>x[0]<=i+1).pop():null,s=o&&S.days[o[1].id];return!s?0:s.done?1:Object.keys(s.ok||{}).length?.5:0});
+ const of=a=>a.filter(x=>x===1).length,parts=[...new Set(ROADMAP.map(x=>x.part))].map(p=>{const w=ROADMAP.filter(x=>x.part===p).map(x=>x.w),a=w.flatMap(k=>slots.slice(k*6-6,k*6));return{p,w,done:of(a),n:a.length}});
+ return{slots,parts,n,done:of(slots)};
+}
+const pct=(a,b)=>{const p=100*a/b;return(p>0&&p<10&&p%1?p.toFixed(1).replace('.0','').replace('.',','):Math.floor(p))+'%'};
+const PCOL=['#ffc629','#a9c4ff','#ffb39e','#9fe0c4','#e3d4ff'];
+function roadmap(cw){
+ const j=journey(),left=j.n-j.done,np=j.parts.find(x=>x.done<x.n),H=[46,70,56,84,62,100];
+ return`<section class="jr" aria-labelledby="jrh"><div class="jt"><div class="jp">${pct(j.done,j.n)}</div><div><h2 id="jrh">Tiến độ lộ trình 16 tuần</h2>
+ <p>${left?`Xong ${j.done} trên ${j.n} buổi. Còn ${left} buổi, khoảng ${Math.ceil(left/6)} tuần nếu học đủ 6 buổi mỗi tuần.`:`Em đã học xong cả ${j.n} buổi.`}</p>${np?`<p><b>Cột mốc tiếp theo:</b> xong ${np.p}, còn ${np.n-np.done} buổi.</p>`:''}</div></div>
+ <div class="jb" aria-hidden="true">${j.parts.map((x,i)=>`<span style="flex:${x.n};--c:${PCOL[i]}"><i style="width:${100*x.done/x.n}%"></i></span>`).join('')}</div>
+ <div class="map">${j.parts.map((x,i)=>`<div class="g" style="--c:${PCOL[i]}"><h3>${x.p}<span>${pct(x.done,x.n)}</span></h3><div class="w">${x.w.map(w=>{const a=j.slots.slice(w*6-6,w*6),k=a.filter(v=>v===1).length;return`<button data-r="${w}" class="${w===cw?'cur':''}" aria-label="Tuần ${w}, xong ${k} trên 6 buổi"><span class="bars">${a.map((v,q)=>`<i class="${v===1?'y':v?'h':''}" style="height:${H[q]}%"></i>`).join('')}</span>${w}</button>`}).join('')}</div></div>`).join('')}</div>
+ <p class="lg"><span><i class="y"></i>Đã xong</span><span><i class="h"></i>Đang học</span><span><i></i>Chưa học</span><span>Mỗi cột là một buổi. Bấm vào số tuần để xem nội dung.</span></p><div class="mapd" id="mapd" aria-live="polite"></div></section>`;
+}
 let homeW=0;
 function pageHome(){
  document.body.classList.add('home');topbar();
@@ -115,12 +132,11 @@ function pageHome(){
  <p class="mute">${dq?`Hôm nay có ${dq} cụm đến hạn ôn.`:'Hôm nay chưa có cụm nào đến hạn ôn.'}</p></div>
  <div class="ph"><img src="${F(old&&n?pic(n):demo.image)}" alt="${old&&n?'Ảnh trong buổi học tiếp theo':'Người đàn ông tựa lưng vào tường gạch'}">${old&&n?'':`<div class="say"><button class="pl" id="dm0" aria-label="Nghe thử câu này"></button><div class="smap" lang="en">${smap(demo.sound_map)}</div></div>`}</div></section>
  <section class="stats"><div><strong>${streak()} ngày</strong><small>học liên tiếp, nghỉ Chủ nhật không mất chuỗi</small><div class="dots">${wd}</div></div><div><strong>${met}</strong><small>trên ${Object.keys(ITEMS).length} cụm đã gặp</small></div><div><strong>${mins}</strong><small>phút học thật</small></div><div><strong>${bl}</strong><small><a href="#diem-diec">điểm điếc còn lại</a></small></div></section>
+ ${roadmap(cw)}
  <div class="wh"><h2>Tuần ${hw}: ${esc(TOEIC.weeks[hw].title)}</h2><div class="wt" role="group" aria-label="Chọn tuần">${wks.map(w=>`<button data-w="${w}" class="${w===hw?'on':''}" aria-pressed="${w===hw}">Tuần ${w}</button>`).join('')}</div></div>
  <div class="path">${DAYS.filter(d=>d.week===hw).map(d=>{const i=DAYS.indexOf(d),s=S.days[d.id]||{},u=unlocked(i),p=prg(d),st=s.done?(s.link?'Đã nộp':'Chưa nộp'):!u?'Chưa mở':p?'Đang học':i===next?'Học ngay':'Sẵn sàng';
   const c='day '+(s.done?'done':!u?'lock':i===next?'now':''),x=`<span class="rg" style="--p:${p}"><span style="background-image:url('${F(pic(d))}')"></span></span><span class="bd${s.done&&!s.link?' due':''}">${st}</span><b>${d.type==='review'?'Thứ 7':'Ngày '+d.day}. ${esc(d.title)}</b><span class="sm">${esc(d.focus)}</span>`;
   return u?`<a class="${c}" href="#${d.id}">${x}</a>`:`<div class="${c}">${x}</div>`}).join('')}</div>
- <div class="wh"><h2>Lộ trình 16 tuần</h2></div>
- <div class="map">${[...new Set(ROADMAP.map(r=>r.part))].map((p,i)=>`<div class="g" style="--c:${['#ffc629','#a9c4ff','#ffb39e','#9fe0c4','#e3d4ff'][i]}"><h3>${p}</h3><div class="w">${ROADMAP.filter(r=>r.part===p).map(r=>`<button data-r="${r.w}" class="${r.w<cw?'past':''} ${r.w===cw?'on':''}" aria-label="Tuần ${r.w}">${r.w}</button>`).join('')}</div></div>`).join('')}</div><div class="mapd" id="mapd" aria-live="polite"></div>
  <details class="all"><summary>Xem cả 16 tuần dạng bảng</summary><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div></details>
  <details class="card need" ${old?'':'open'}><summary>Trước khi học</summary><p>Đeo tai nghe có micro. Cuối mỗi bài em ghi âm giọng mình, nên khi trình duyệt hỏi quyền dùng micro, em bấm <b>Cho phép</b>. <b>Tắt Unikey</b> hoặc chuyển sang bàn phím tiếng Anh để không bị nhảy dấu khi chép chính tả.</p>
  <p>Tốc độ luôn là 1.0x như đề thi. Bài tự lưu trên đúng máy và trình duyệt này, nên hãy học cố định một máy. Nếu phải đổi máy, em dùng nút sao lưu bên dưới. File sao lưu không chứa bài ghi âm.</p>
@@ -423,7 +439,7 @@ const steps=(d,st)=>STEPS[d.type].slice(0,-1).filter((_,i)=>st.ok[i]).length;
 function bSubmit(el,d,st){
  const nxt=DAYS[DAYS.indexOf(d)+1],RB=recBlocks(d,st),lack=RB.filter(i=>recMiss(d,st,i).length),again=()=>{if(el.isConnected)bSubmit(el,d,st)};
  const q=(st.b.final||{}).q,m=st.b.mini,dc=st.b.dict&&st.b.dict.r?Object.values(st.b.dict.r):[],hit=q?Object.values(q.first).filter(Boolean).length:0;
- const cel=st.done?`<div class="card res fin">${ring(steps(d,st),STEPS[d.type].length-1)}<div><h2>Em đã học xong buổi này</h2><dl>${q?`<div><dt>phản xạ đúng lần đầu</dt><dd>${hit}/${q.list.length}</dd></div>`:''}${dc.length?`<div><dt>chép chính tả</dt><dd>${dc.filter(x=>x.ok).length}/${dc.length}</dd></div>`:''}${m&&m.i?`<div><dt>câu Part 1</dt><dd>${P1(d).filter((x,i)=>m.a[i]===x.answer).length}/${P1(d).length}</dd></div>`:''}<div><dt>học liên tiếp</dt><dd>${streak()} ngày</dd></div></dl></div></div>`:'';
+ const cel=st.done?`<div class="card res fin">${ring(steps(d,st),STEPS[d.type].length-1)}<div><h2>Em đã học xong buổi này</h2><dl>${q?`<div><dt>phản xạ đúng lần đầu</dt><dd>${hit}/${q.list.length}</dd></div>`:''}${dc.length?`<div><dt>chép chính tả</dt><dd>${dc.filter(x=>x.ok).length}/${dc.length}</dd></div>`:''}${m&&m.i?`<div><dt>câu Part 1</dt><dd>${P1(d).filter((x,i)=>m.a[i]===x.answer).length}/${P1(d).length}</dd></div>`:''}<div><dt>học liên tiếp</dt><dd>${streak()} ngày</dd></div><div><dt>lộ trình 16 tuần</dt><dd>${pct(journey().done,journey().n)}</dd></div></dl></div></div>`:'';
  el.innerHTML=cel+`<div class="card"><h2>Nộp bài</h2><p>Học viên: <b>${esc(S.name)||'chưa nhập tên'}</b>. Thời gian học thật: ${Math.max(1,Math.round(st.active/60000))} phút.</p>
  <h3>Bài ghi âm</h3><ul class="rc">${RB.map(i=>{const n=recItems(d,st,i).length,m=recMiss(d,st,i).length;return`<li class="${m?'m':''}"><span><b>${i+1}. ${STEPS[d.type][i][0]}</b>: ${m?`còn thiếu ${m}/${n}`:`đủ ${n}/${n}`}</span><button class="btn ${m?'':'sec'}" data-g="${i}">${m?'Ghi âm ngay':'Nghe hoặc ghi lại'}</button></li>`}).join('')}</ul>
  <p>${lack.length?`<b>Còn ${lack.length} bài chưa ghi âm đủ nên chưa nộp được.</b>`:'Khi nộp, trang gộp tất cả bài ghi âm thành một file và gắn vào PDF.'}</p>
