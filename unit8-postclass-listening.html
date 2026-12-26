@@ -400,6 +400,17 @@ figure{margin:0 0 10px}figure img{display:block;width:100%;height:auto;border-ra
 .vc h3{font-size:21px;color:var(--navy);display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}.vc .ipa{font-family:"Lucida Sans Unicode","DejaVu Sans",sans-serif;color:var(--blue);font-size:15px;font-weight:400}
 .vc .ty{font-size:15px;color:var(--mute)}.vc .ex{display:flex;gap:8px;align-items:flex-start;background:#f7faff;border-radius:10px;padding:7px 10px}.vc p{margin:0}.vc small{font-size:16px}
 .tk{display:inline-flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;min-height:40px;margin-top:auto}.tk input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid var(--blue);border-radius:16px;padding:10px 12px;margin-top:10px}
+.rec .mic{border:0;border-radius:99px;background:var(--no);color:#fff;font-weight:700;padding:10px 18px;min-height:46px;cursor:pointer;font-family:"Source Sans Pro"}
+.rec .i{vertical-align:-3px;display:inline-block}
+.rec.on .mic{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #c8302a33}}
+.rec .tm{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mute)}
+.rec audio{flex:1 1 220px;height:40px;min-width:200px}
+.rec .st{font-size:14px;color:var(--mute);flex:1 1 100%}
+.rec.has{border-color:var(--ok)}.rec.has .st{color:var(--ok);font-weight:600}
+.rec.sm{padding:6px 8px;border-width:1.5px;gap:6px;flex:1 1 150px;margin-top:0}.rec.sm .mic{padding:6px 12px;min-height:38px;font-size:14px}.rec.sm .st{display:none}.rec.sm audio{flex:1 1 100%;height:34px;min-width:0}.rec.sm .tm{font-size:13px}
+.vc .rec{flex:none;margin-top:auto}.rec.sm .mic{font-size:16px;min-height:42px}.rec.sm .tm{font-size:15px}
 .cue{font-size:19px;line-height:2.2}.cue button{border:1.5px dashed var(--blue);background:#fff;border-radius:9px;padding:1px 10px;cursor:pointer;min-height:36px}.cue button.on{background:var(--gold);border:1.5px solid var(--goldink);font-weight:700}.cue button:disabled{opacity:1;cursor:default}
 table.nt{border-collapse:collapse;width:100%}table.nt th{background:var(--navy);color:#fff;text-align:left;padding:7px 10px}table.nt td{border:1.5px solid var(--line);padding:3px;vertical-align:top;background:#fff}
 textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;min-height:44px}textarea{min-height:64px;resize:vertical;display:block}table.nt textarea{border-color:transparent}
@@ -887,9 +898,9 @@ read:{html:u=>'<div class="card kt">'+u.html.replace(/<table class="k">/g,'<div 
  bind(u,el){const b=$("[data-rd]",el);u.paint=()=>{const d=st.t[u.id];b.textContent=d?"✓ Đã đọc xong":"Đã đọc xong";b.classList.toggle("alt",!!d)};b.onclick=()=>{st.t[u.id]=1;save();u.paint();toast("Bài tiếp theo đã mở.")}},
  miss:u=>st.t[u.id]?"":"bấm “Đã đọc xong”",stat:u=>st.t[u.id]?"đã đọc":"chưa đọc"},
 
-vocab:{html:u=>'<div class="vg">'+u.words.map((v,i)=>'<div class="vc"><h3>'+esc(v.w)+' <span class="ipa">'+v.ipa+"</span>"+ply(v.clip)+'</h3><div class="ty">'+v.pos+(v.num?" · "+v.num:"")+"</div><p><b>"+v.vi+'</b></p><div class="ex">'+ply(v.eclip,"Câu",{sm:1})+"<p>"+v.ex+"</p></div><p><b>Khi điền:</b> "+v.form+"</p><p><b>Dễ sai vì:</b> "+v.why+'</p><label class="tk"><input type="checkbox" data-t="'+u.id+i+'"> Em đã đọc to 3 lần</label></div>').join("")+"</div>",
- bind(u,el){u.paint=()=>$$(".vc",el).forEach((c,i)=>c.classList.toggle("good",!!st.t[u.id+i]));$$("[data-t]",el).forEach(c=>{c.checked=!!st.t[c.dataset.t];c.onchange=()=>{st.t[c.dataset.t]=c.checked?1:0;save();u.paint()}})},
- n:u=>u.words.filter((_,i)=>st.t[u.id+i]).length,miss:u=>{const n=u.words.length-T.vocab.n(u);return n?n+" từ chưa tick":""},stat:u=>T.vocab.n(u)+"/"+u.words.length+" từ"},
+vocab:{html:u=>'<div class="vg">'+u.words.map((v,i)=>'<div class="vc"><h3>'+esc(v.w)+' <span class="ipa">'+v.ipa+"</span>"+ply(v.clip)+'</h3><div class="ty">'+v.pos+(v.num?" · "+v.num:"")+"</div><p><b>"+v.vi+'</b></p><div class="ex">'+ply(v.eclip,"Câu",{sm:1})+"<p>"+v.ex+"</p></div><p><b>Khi điền:</b> "+v.form+"</p><p><b>Dễ sai vì:</b> "+v.why+'</p><div class="rec sm" data-rec="'+u.id+"w"+i+'" data-short="Đọc theo 3 lần" data-label="'+esc(v.w)+'"></div></div>').join("")+"</div>",
+ bind(u,el){u.paint=()=>$$(".vc",el).forEach((c,i)=>c.classList.toggle("good",!!REC[u.id+"w"+i]))},
+ n:u=>u.words.filter((_,i)=>REC[u.id+"w"+i]).length,miss:u=>{const n=u.words.length-T.vocab.n(u);return n?n+" từ chưa ghi âm":""},stat:u=>"đã ghi âm "+T.vocab.n(u)+"/"+u.words.length+" từ"},
 
 mcq:{init(u){u.tot=u.items.length},
  html:u=>u.items.map((q,i)=>(q.gd?'<div class="gd">'+q.gd+"</div>":"")+'<div class="it" id="'+u.id+"-"+i+'"><div class="q"><span class="n">'+(i+1)+"</span>"+(q.c?ply(q.c,"Nghe"):"")+'<div class="tx">'+(q.k?q.q.replace("{}",'<span class="gap"><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu '+(i+1)+'"></span>'):q.q)+"</div></div>"+(q.o?'<div class="ops'+(u.pill?" pill":"")+'">'+q.o.map((o,j)=>'<label class="opt"><input type="radio" name="'+u.id+"_"+i+'" value="'+j+'"><span>'+o+"</span></label>").join("")+"</div>":"")+'<div class="fb"></div></div>').join("")+chkRow(),
@@ -1031,6 +1042,9 @@ TABS.forEach((t,i)=>{const p=i===LAST?$("#pS"):document.createElement("section")
  if(i<LAST){const nx=TABS[i+1];if(nx.day){const d=document.createElement("div");d.className="eod nohl";d.textContent="Hết "+dayOf(i)+". Em nghỉ ở đây, hôm sau làm tiếp "+nx.day.split(" ·")[0]+". Bài đã được lưu trên máy này.";p.appendChild(d)}
   const d=document.createElement("div");d.className="nx";d.innerHTML='<span class="need"></span><button class="btn y" type="button">Tiếp theo: '+nx.t+" →</button>";d.lastChild.onclick=()=>tryGo(i+1);p.appendChild(d)}});
 function dayOf(i){while(i>=0&&!TABS[i].day)i--;return i<0?"":TABS[i].day.split(" ·")[0]}
+/* mọi bản ghi của trang, theo thứ tự bài: khi nộp gộp thành MỘT audio */
+const RECS=[];UNITS.forEach(u=>{if(u.type==="vocab")u.words.forEach((v,i)=>RECS.push({id:u.id+"w"+i,label:v.w,k:"Đọc theo từ vựng"}));if(u.type==="shadow")RECS.push({id:"sh",label:"Shadowing",k:"Shadowing"})});
+const recKinds=()=>RECS.map(r=>r.k).filter((k,i,a)=>a.indexOf(k)===i);
 UNITS.forEach(u=>{T[u.type].bind(u,u.el);const s=st.sb[u.id],b=$(".sum",u.el);if(s&&b&&st.r[u.id]){b.className=s[0];b.innerHTML=s[1]}});bindTracks();
 st.hl=st.hl||[];
 const HLC={1:["Vàng","#fff176"],2:["Xanh lá","#a5e8b5"],3:["Hồng","#f9b4cf"]};
@@ -1087,22 +1101,24 @@ const idb=(m,k,v)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction("a",
 const REC={};
 function bestMime(){const c=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];for(const m of c){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m}return""}
 function mkRec(el,cb){const id=el.dataset.rec;const sm=el.classList.contains("sm"),L1=sm?"<svg class=i viewBox=0,0,24,24 width=18 height=18 fill=currentColor aria-hidden=true><path d=M12,15a4,4,0,0,0,4-4V5a4,4,0,0,0-8,0v6a4,4,0,0,0,4,4zM19,11h-2a5,5,0,0,1-10,0H5a7,7,0,0,0,6,6.9V22h2v-4.1A7,7,0,0,0,19,11z ></path></svg> "+esc(el.dataset.short):"<svg class=i viewBox=0,0,24,24 width=18 height=18 fill=currentColor aria-hidden=true><path d=M12,15a4,4,0,0,0,4-4V5a4,4,0,0,0-8,0v6a4,4,0,0,0,4,4zM19,11h-2a5,5,0,0,1-10,0H5a7,7,0,0,0,6,6.9V22h2v-4.1A7,7,0,0,0,19,11z ></path></svg> Bấm để ghi âm",L2=sm?"<svg class=i viewBox=0,0,24,24 width=18 height=18 fill=currentColor aria-hidden=true><path d=M12,15a4,4,0,0,0,4-4V5a4,4,0,0,0-8,0v6a4,4,0,0,0,4,4zM19,11h-2a5,5,0,0,1-10,0H5a7,7,0,0,0,6,6.9V22h2v-4.1A7,7,0,0,0,19,11z ></path></svg> "+esc(el.dataset.short)+" · ghi lại":"<svg class=i viewBox=0,0,24,24 width=18 height=18 fill=currentColor aria-hidden=true><path d=M12,15a4,4,0,0,0,4-4V5a4,4,0,0,0-8,0v6a4,4,0,0,0,4,4zM19,11h-2a5,5,0,0,1-10,0H5a7,7,0,0,0,6,6.9V22h2v-4.1A7,7,0,0,0,19,11z ></path></svg> Ghi âm lại";el.innerHTML='<button class="mic" type="button">'+L1+'</button><span class="tm">0:00</span><audio controls hidden></audio><div class="st">Chưa có bản ghi âm. Bấm nút micro, nói, bấm lần nữa để dừng. Nghe lại được; chưa ưng thì ghi lại.</div>';
+ const bad=m=>{stt.textContent=m;if(sm)toast(m)},MAX=sm?60:300;
  const mic=$(".mic",el),tm=$(".tm",el),au=$("audio",el),stt=$(".st",el);let mr=null,chunks=[],t0=0,tmr=0,stream=null;
  function show(blob,dur){REC[id]={blob,dur,label:el.dataset.label};au.src=URL.createObjectURL(blob);au.hidden=false;el.classList.add("has");mic.innerHTML=L2;stt.textContent="✓ Đã có bản ghi âm ("+fmt(dur)+"). Nghe lại ở trên; chưa ưng thì bấm Ghi âm lại.";tm.textContent=fmt(dur);refresh();if(typeof cb==="function")cb()}
  function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
  idb("get",id).then(v=>{if(v&&v.blob)show(v.blob,v.dur||0)});
  async function start(){
-  if(!navigator.mediaDevices||!window.MediaRecorder){stt.textContent="Trình duyệt này không ghi âm được. Em mở trang bằng Chrome hoặc Safari mới nhất nhé.";return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){bad("Trình duyệt này không ghi âm được. Em mở trang bằng Chrome hoặc Safari mới nhất nhé.");return}
   if(active&&active!==el._stop){active()}
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){stt.textContent="Chưa dùng được micro. Em cho phép trang này dùng micro (biểu tượng ổ khóa cạnh địa chỉ trang) rồi bấm lại.";return}
+  if(sm)clipOff();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){bad("Chưa dùng được micro. Em cho phép trang này dùng micro (biểu tượng ổ khóa cạnh địa chỉ trang) rồi bấm lại.");return}
   const mime=bestMime();mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{clearInterval(tmr);stream.getTracks().forEach(t=>t.stop());el.classList.remove("on");mic.innerHTML=L2;active=null;
+  mr.onstop=()=>{clearInterval(tmr);stream.getTracks().forEach(t=>t.stop());el.classList.remove("on");mic.innerHTML=REC[id]?L2:L1;if(active===el._stop)active=null;
    const dur=(Date.now()-t0)/1000,blob=new Blob(chunks,{type:mr.mimeType||mime||"audio/webm"});
-   if(blob.size<2000||dur<1.5){stt.textContent="Bản ghi quá ngắn, em ghi lại nhé.";return}
-   show(blob,dur);idb("put",id,{blob,dur}).then(k=>{if(k==null)stt.textContent="Máy này không lưu được bản ghi. Em nộp bài luôn, đừng đóng trang.";else saved()})};
+   if(blob.size<2000||dur<1.5){bad("Bản ghi quá ngắn, em ghi lại nhé.");return}
+   show(blob,dur);idb("put",id,{blob,dur}).then(k=>{if(k==null)bad("Máy này không lưu được bản ghi. Em nộp bài luôn, đừng đóng trang.");else saved()})};
   t0=Date.now();mr.start(1000);el.classList.add("on");mic.textContent=sm?"Dừng":"Dừng ghi âm";stt.textContent="Đang ghi âm… nói rõ và chậm, xong thì bấm Dừng.";
-  tmr=setInterval(()=>{const s=(Date.now()-t0)/1000;tm.textContent=fmt(s);if(s>300)stop()},500);active=el._stop=stop}
+  tmr=setInterval(()=>{const s=(Date.now()-t0)/1000;tm.textContent=fmt(s);if(s>MAX)stop()},500);active=el._stop=stop}
  function stop(){if(mr&&mr.state!=="inactive")mr.stop()}
  mic.onclick=()=>{if(mr&&mr.state==="recording")stop();else start()}}
 
@@ -1140,8 +1156,8 @@ function refresh(){if(!ready)return;locks();
  if(st.link)showLink()}
 function showLink(){$("#linkbox").classList.add("show");$("#pdflink").value=st.link;$("#open").href=st.link}
 $("#copy").onclick=()=>{const i=$("#pdflink");i.select();const ok=()=>toast("Đã copy link! Dán vào tab NỘP BÀI nhé.");try{navigator.clipboard.writeText(i.value).then(ok,()=>{document.execCommand("copy");ok()})}catch(e){document.execCommand("copy");ok()}};
-$("#resetAll").onclick=async()=>{if(!confirm("Xóa toàn bộ bài làm"+(CFG.rec?", highlight và bản ghi âm":" và highlight")+" để làm lại từ đầu?"))return;if(active)active();sessionStorage.setItem(KEY+"-reset","1");
- if(CFG.rec)try{const d=await db();await new Promise(ok=>{const t=d.transaction("a","readwrite");t.objectStore("a").clear();t.oncomplete=t.onerror=ok})}catch(e){}
+$("#resetAll").onclick=async()=>{if(!confirm("Xóa toàn bộ bài làm"+(RECS.length?", highlight và bản ghi âm":" và highlight")+" để làm lại từ đầu?"))return;if(active)active();sessionStorage.setItem(KEY+"-reset","1");
+ if(RECS.length)try{const d=await db();await new Promise(ok=>{const t=d.transaction("a","readwrite");t.objectStore("a").clear();t.oncomplete=t.onerror=ok})}catch(e){}
  localStorage.removeItem(KEY);if(CFG.rec)localStorage.removeItem(SHKEY);location.reload()};
 
 const SR=16000,GAP=0.8;
@@ -1169,7 +1185,7 @@ function reportHTML(aud){
  const rp=(t,b)=>'<div class="rp"><h4>'+t+"</h4>"+b+"</div>",say=(q,v)=>v==null||v===""?"(bỏ trống)":q.o?txt(q.o[v]):v;
  const tr=UNITS.map(u=>{const r=st.r[u.id],D=T[u.type];return"<tr><td>"+(u.no?u.name+": ":"")+txt(u.title)+(u.book?" (sách: bài "+u.book+")":"")+"</td><td>"+(r?r.first+"/"+r.tot:"")+"</td><td>"+(D.stat?D.stat(u):r?(u.type==="exam"?r.last:r.best)+"/"+r.tot:"chưa làm")+"</td><td>"+(r?r.tries:"")+"</td><td>"+(st.ts[u.id]||(r&&r.d)||"")+"</td></tr>"}).join("");
  let h="<h3>"+CFG.lesson+"</h3><p><b>Học viên:</b> "+esc(st.name||"(chưa ghi tên)")+" &nbsp;·&nbsp; <b>Nộp lúc:</b> "+new Date().toLocaleString("vi-VN")+"</p>";
- if(CFG.rec)h+='<div class="aud"><h4>LINK AUDIO: Shadowing Track 67</h4><p>'+(aud?(/^https/.test(aud.url)?'<a href="'+esc(aud.url)+'">'+esc(aud.url)+"</a>":esc(aud.url))+" ("+fmtT(aud.dur)+")":"(chưa có ghi âm)")+"</p></div>";
+ if(RECS.length)h+='<div class="aud"><h4>LINK AUDIO: '+recKinds().join(" + ")+"</h4><p>"+(aud?(/^https/.test(aud.url)?'<a href="'+esc(aud.url)+'">'+esc(aud.url)+"</a>":esc(aud.url))+" ("+fmtT(aud.dur)+")":"(chưa có ghi âm)")+"</p>"+(aud&&aud.marks.length>1?"<p>"+aud.marks.map(m=>"<b>"+fmtT(m.start)+"</b>&nbsp;"+esc(m.label).replace(/ /g,"&nbsp;")).join(" · ")+"</p>":"")+"</div>";
  h+=rp("Tổng kết","<table><tr><th>Bài</th><th>Điểm lần đầu</th><th>Kết quả</th><th>Số lần kiểm tra</th><th>Làm xong lúc</th></tr>"+tr+"</table>");
  UNITS.forEach(u=>{const r=st.r[u.id],a=st.a[u.id]||{},N=(u.no?u.name+" · ":"")+txt(u.title);
   if(u.type==="mcq"&&r){const w=r.m1.map((x,i)=>x===true?-1:i).filter(i=>i>=0);h+=rp(N,w.length?"<p>Câu chưa đúng ở lần kiểm tra đầu:</p><table><tr><th>Câu</th><th>Câu hỏi</th><th>Lần đầu em chọn</th><th>Bây giờ</th></tr>"+w.map(i=>{const q=u.items[i];return"<tr><td>"+(i+1)+"</td><td>"+esc(q.p||txt(q.q.replace("{}","____")))+"</td><td>"+esc(say(q,r.a1[i]))+"</td><td>"+mk(r.m&&r.m[i])+"</td></tr>"}).join("")+"</table>":"<p>Đúng hết ở lần kiểm tra đầu.</p>")}
@@ -1193,13 +1209,14 @@ $("#send").onclick=async()=>{if(busy)return;const status=$("#status");status.cla
  if(typeof html2pdf==="undefined"){status.className="status err";status.textContent="Không tạo được PDF. Em tải lại trang rồi thử lại nhé.";return}
  busy=true;$("#send").disabled=true;
  try{if(active)active();let aud=null;
-  if(CFG.rec&&REC.sh){status.textContent="Đang chuẩn bị audio…";const m=await mergeAudio([{blob:REC.sh.blob,label:"Shadowing"}]);let u;
-   if(PREVIEW){u="(bản xem thử: link audio trên Drive sẽ nằm ở đây)";dl(m.blob,"audio-shadowing.mp3")}
-   else{const sig="sh"+REC.sh.blob.size;if(st.aud&&st.aud.sig===sig)u=st.aud.url;else{status.textContent="Đang tải audio ("+Math.round(m.blob.size/1024)+" KB) lên Drive của thầy…";
+  const L=RECS.filter(r=>REC[r.id]);
+  if(L.length){status.textContent="Đang gộp audio…";const m=await mergeAudio(L.map(r=>({blob:REC[r.id].blob,label:r.label})));let u;
+   if(PREVIEW){u="(bản xem thử: link audio trên Drive sẽ nằm ở đây)";dl(m.blob,"audio-bai-lam.mp3")}
+   else{const sig=L.map(r=>r.id+REC[r.id].blob.size).join("-");if(st.aud&&st.aud.sig===sig)u=st.aud.url;else{status.textContent="Đang tải audio ("+Math.round(m.blob.size/1024)+" KB) lên Drive của thầy…";
      const du=await b64(m.blob),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),240000);let res;
-     try{const r=await fetch(AUDIO_URL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"shadowing",lesson:st.name.trim().slice(0,24)+" - U8 Listening - Shadowing",mime:"audio/mpeg",ext:"mp3",audio:du,submittedAt:new Date().toLocaleString("vi-VN"),timeSpent:"ghi âm "+Math.max(1,Math.round(m.dur/60))+" phút"})});res=await r.json()}catch(e){throw new Error("chưa tải được audio")}finally{clearTimeout(tm)}
+     try{const r=await fetch(AUDIO_URL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"shadowing",lesson:st.name.trim().slice(0,24)+" - "+CFG.short+" - "+(L[0].id==="sh"?"Shadowing":"Doc tu vung"),mime:"audio/mpeg",ext:"mp3",audio:du,submittedAt:new Date().toLocaleString("vi-VN"),timeSpent:"ghi âm "+Math.max(1,Math.round(m.dur/60))+" phút"})});res=await r.json()}catch(e){throw new Error("chưa tải được audio")}finally{clearTimeout(tm)}
      if(!res||!res.url)throw new Error("audio: "+(res&&res.error||"máy chủ không trả link"));u=res.url;st.aud={url:u,sig:sig};save()}}
-   aud={url:u,dur:m.dur}}
+   aud={url:u,dur:m.dur,marks:m.marks}}
   status.textContent="Đang tạo file PDF…";$("#report").innerHTML=reportHTML(aud);const src='<div class="rpt">'+$("#report").innerHTML+"</div>";scrollTo(0,0);
   const opt={margin:8,filename:"bai-lam.pdf",image:{type:"jpeg",quality:.92},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","avoid-all"]},enableLinks:true};
   const uri=await html2pdf().set(opt).from(src).outputPdf("datauristring");
@@ -1223,13 +1240,14 @@ function jsonp(url,sid){return new Promise((ok,no)=>{const cb="_nb"+Math.random(
 function poll(sid,n){return jsonp(SUBMIT_URL,sid).then(d=>{if(d&&d.pending){if(n>=24)throw new Error("máy chủ chưa trả lời");return new Promise(r=>setTimeout(r,2500)).then(()=>poll(sid,n+1))}return d},e=>{if(n>=24)throw e;return new Promise(r=>setTimeout(r,2500)).then(()=>poll(sid,n+1))})}
 
 
+$$(".rec[data-rec]").forEach(el=>mkRec(el,()=>{const u=UNITS.find(u=>u.el.contains(el));if(u&&u.paint)u.paint()}));
 ready=true;go(canOpen(curTab)?curTab:UNITS[st.open||0].tab);installHL(document,"m");
 if(CFG.rec){window.__mkRec=mkRec;window.__stopRec=()=>{if(active)active()};window.__hasRec=id=>!!REC[id];setInterval(refresh,2500);
  idb("get","sh").then(v=>{if(v&&v.blob&&!REC.sh){REC.sh={blob:v.blob,dur:v.dur||0};refresh()}});
  $("#sh").addEventListener("load",()=>{const d=$("#sh").contentDocument;if(d&&d.body&&d.getElementById("panel")&&!d.getElementById("hlmenu"))installHL(d,"s")});
  $("#sh").srcdoc=$("#shsrc").textContent.replace(/<\\\/script/g,"<\/script")}
 addEventListener("beforeunload",e=>{if(active){e.preventDefault();e.returnValue=""}});
-if(location.hash==="#test")window.__T={st,U,UNITS,T,go,save,refresh,reportHTML,missOf,TABS};
+if(location.hash==="#test")window.__T={st,U,UNITS,T,go,save,refresh,reportHTML,missOf,TABS,REC};
 })();
 </script>
 </body></html>
