@@ -145,3 +145,4 @@ tr.cur td{background:var(--pri2);font-weight:600}
 #alarm{background:var(--bad);color:#fff;font-weight:700;padding:12px 20px;text-align:center;position:sticky;top:0;z-index:40}
 #frozen{position:fixed;inset:0;z-index:60;background:#171a2bcc;display:grid;place-items:center;padding:16px}#frozen .card{max-width:520px;margin:0}
 #fb{scroll-margin-bottom:14px}
+.btn.big.rb{background:var(--stress);border-color:var(--stress);color:#fff;box-shadow:0 6px 0 #8f2708}

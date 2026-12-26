@@ -144,6 +144,7 @@ async function recUpload(d,st,onP){
  const sig=recSig(d,st);if(st.au&&st.au.sig===sig&&st.au.url)return st.au;
  const r=await recMerge(d,st,p=>onP('Đang gộp các bài ghi âm… '+Math.round(p*100)+'%'));
  onP('Đang gửi file ghi âm lên Drive của thầy, em đừng đóng trang…');
+ if(NOP_URL){const j=await nop({kind:'audio',data:await b64(r.blob),student:S.name.trim(),lesson:lesson(d).replace(' – Từ vựng Listening','')},120000);st.au={url:j.url,sig,sec:Math.round(r.sec),T:r.T};save();return st.au}
  const body=JSON.stringify({kind:'shadowing',student:S.name.trim(),lesson:lesson(d).replace(' – Từ vựng Listening','')+' - '+S.name.trim(),mime:'audio/mpeg',ext:'mp3',audio:await b64(r.blob),submittedAt:fmt(Date.now()),timeSpent:Math.max(1,Math.round(st.active/60000))+' phút'});
  const c=new AbortController(),tm=setTimeout(()=>c.abort(),120000);
  let j;try{const q=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:c.signal});j=await q.json()}catch(e){throw new Error('file ghi âm chưa gửi được')}finally{clearTimeout(tm)}

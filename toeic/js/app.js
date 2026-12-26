@@ -4,6 +4,8 @@ const GV=/[?&]gv=1/.test(location.search)||!!window.GVPREVIEW;
 const THU=!!window.NOPTHU; /* file nộp thử của giáo viên: ghi 2 mục mỗi bài rồi nộp thật */
 const KEY=(GV?'gv-':THU?'thu-':'')+'toeic300v2:'+location.pathname.replace(/index\.html$/,'');
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec';
+/* Cổng nhận bài riêng của web TOEIC (Apps Script, lưu PDF và mp3 vào thư mục THÀNH CÔNG TOEIC 300+). Để trống thì dùng cổng cũ SUBMIT_URL. */
+const NOP_URL='';
 const SRS_GAP=[1,2,4,7];              /* ôn sau 1, 3, 7, 14 ngày kể từ hôm học */
 const SRS_CAP=60, LIMIT=3, SLOW_WEEKS=4;
 if(TOEIC.plan)TOEIC.plan(GV||THU?{}:(()=>{try{return JSON.parse(localStorage.getItem(KEY)).days||{}}catch(e){return{}}})());
@@ -449,8 +451,8 @@ const RCSS=`<style>.rpt{font:13px/1.45 'Source Sans Pro',Arial,sans-serif;color:
 function lib(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html2pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('không tải được bộ tạo PDF'));document.head.appendChild(s)})}
 let busy=false;
 const steps=(d,st)=>STEPS[d.type].slice(0,-1).filter((_,i)=>st.ok[i]).length;
-function bSubmit(el,d,st,checked){
- const nxt=DAYS[DAYS.indexOf(d)+1],RB=recBlocks(d,st),lack=RB.filter(i=>recMiss(d,st,i).length),again=()=>{if(el.isConnected)bSubmit(el,d,st,true)};
+function bSubmit(el,d,st,fin,checked){
+ const nxt=DAYS[DAYS.indexOf(d)+1],RB=recBlocks(d,st),lack=RB.filter(i=>recMiss(d,st,i).length),again=()=>{if(el.isConnected)bSubmit(el,d,st,null,true)};
  if(!checked)recAudit(d,st).then(n=>{if(n&&el.isConnected&&$('#send')&&!busy){again();note(`Có ${n} đoạn ghi âm không còn trên máy này. Em ghi lại các bài báo thiếu nhé.`)}});
  const q=(st.b.final||{}).q,m=st.b.mini,dc=st.b.dict&&st.b.dict.r?Object.values(st.b.dict.r):[],hit=q?Object.values(q.first).filter(Boolean).length:0;
  const cel=st.done?`<div class="card res fin">${ring(steps(d,st),STEPS[d.type].length-1)}<div><h2>Em đã học xong buổi này</h2><dl>${q?`<div><dt>phản xạ đúng lần đầu</dt><dd>${hit}/${q.list.length}</dd></div>`:''}${dc.length?`<div><dt>chép chính tả</dt><dd>${dc.filter(x=>x.ok).length}/${dc.length}</dd></div>`:''}${m&&m.i?`<div><dt>câu Part 1</dt><dd>${P1(d).filter((x,i)=>m.a[i]===x.answer).length}/${P1(d).length}</dd></div>`:''}<div><dt>học liên tiếp</dt><dd>${streak()} ngày</dd></div><div><dt>lộ trình 16 tuần</dt><dd>${pct(journey().done,journey().n)}</dd></div></dl></div></div>`:'';
@@ -469,12 +471,16 @@ function bSubmit(el,d,st,checked){
   if(RB.some(i=>recMiss(d,st,i).length))return again();
   busy=true;$('#send').disabled=true;say('warn','Đang gộp các bài ghi âm…');
   recUpload(d,st,t=>say('warn',t)).then(()=>{say('warn','Đang tạo PDF…');return mk()})
-  .then(([w,s])=>w.outputPdf('datauristring').then(pdf=>{say('warn','Đang gửi PDF lên Drive của thầy…');const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);return sendForm(sid,JSON.stringify({sid,student:S.name.trim(),lesson:lesson(d),pdf,summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')}))}))
+  .then(([w,s])=>w.outputPdf('datauristring').then(pdf=>{say('warn','Đang gửi PDF lên Drive của thầy…');const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);if(NOP_URL)return nop({kind:'pdf',data:pdf,student:S.name.trim(),lesson:lesson(d).replace(' – Từ vựng Listening',''),summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')},120000);return sendForm(sid,JSON.stringify({sid,student:S.name.trim(),lesson:lesson(d),pdf,summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')}))}))
   .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error||'lỗi máy chủ');st.link=r.url;save();if($('#msg')){$('#msg').innerHTML='<div class="fb ok">Đã nộp.</div>';show()}})
   .catch(e=>{if(e.miss)again();say('bad',e.miss?'Chưa nộp được: '+e.message+'.':'Chưa nộp được ('+e.message+'). Em kiểm tra mạng rồi bấm lại, bài ghi âm vẫn còn trong máy. Nếu vẫn lỗi, em tải PDF và file ghi âm về máy rồi gửi thầy.')}).then(()=>{busy=false;if($('#send'))$('#send').disabled=RB.some(i=>recMiss(d,st,i).length)})};
  if(window.GVPREVIEW){$('#dl').hidden=true;if($('#dm'))$('#dm').hidden=true}
  setView(d.id+'/nop');
 }
+/* gửi một file tới cổng TOEIC, trả về {ok,url} */
+async function nop(o,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
+ try{const q=await fetch(NOP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({app:'toeic300'},o)),signal:c.signal}),j=await q.json();if(!j.ok)throw new Error(j.error||'Drive chưa trả link');return j}
+ catch(e){throw new Error(e.name==='AbortError'?'gửi quá lâu':e.name==='TypeError'?'mất mạng':e.message)}finally{clearTimeout(tm)}}
 /* gửi qua form ẩn, cùng cách với các bài HTML đang dùng */
 function sendForm(sid,body){return new Promise((ok,no)=>{let fr=$('#nbframe');if(!fr){fr=document.createElement('iframe');fr.name=fr.id='nbframe';fr.style.display='none';document.body.appendChild(fr)}
  const f=document.createElement('form');f.method='POST';f.action=SUBMIT_URL;f.target='nbframe';f.acceptCharset='UTF-8';f.style.display='none';const i=document.createElement('input');i.type='hidden';i.name='payload';i.value=body;f.appendChild(i);document.body.appendChild(f);
