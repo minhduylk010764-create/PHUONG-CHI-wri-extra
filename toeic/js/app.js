@@ -5,7 +5,7 @@ const THU=!!window.NOPTHU; /* file nộp thử của giáo viên: ghi 2 mục m�
 const KEY=(GV?'gv-':THU?'thu-':'')+'toeic300v2:'+location.pathname.replace(/index\.html$/,'');
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbxdAdv1azb682IKsFFUGiaW1pcplNEjj_QvNAhH6Acu6LVjfQpOjjUORmV0ZWQ0jQb9/exec';
 /* Cổng nhận bài riêng của web TOEIC (Apps Script, lưu PDF và mp3 vào thư mục THÀNH CÔNG TOEIC 300+). Để trống thì dùng cổng cũ SUBMIT_URL. */
-const NOP_URL='';
+const NOP_URL='https://script.google.com/macros/s/AKfycbynrNnpoO1XhLBg5CgkmgWBcnNSzbpiuEf-58YCkPLMAUnBATkUbNPXiTZTS_pEB6lY/exec';
 const SRS_GAP=[1,2,4,7];              /* ôn sau 1, 3, 7, 14 ngày kể từ hôm học */
 const SRS_CAP=60, LIMIT=3, SLOW_WEEKS=4;
 if(TOEIC.plan)TOEIC.plan(GV||THU?{}:(()=>{try{return JSON.parse(localStorage.getItem(KEY)).days||{}}catch(e){return{}}})());
