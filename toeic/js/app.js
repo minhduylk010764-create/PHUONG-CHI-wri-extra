@@ -258,11 +258,12 @@ function bWarmAll(el,d,st,fin){const ids=B(st,'due',()=>due()),s=B(st,'srs',()=>
  if(!ids.length){el.innerHTML='<div class="card"><h2>Hôm nay chưa có cụm nào đến hạn</h2><p>Em sang phần mini-test nhé.</p><button class="btn auto" id="ok">Sang mini-test</button></div>';$('#ok').onclick=KEYS.Enter=fin;return}
  runQuiz(el,s,ids.map(srsQ),{intro:'Ôn hết các cụm đến hạn trong tuần. Nghe và chọn trong 3 giây.',score:(q,ok)=>srsHit(q.id,ok),done:fin})}
 
-/* Nhại: nghe 1 lượt rồi tới khoảng lặng dài bằng câu, lặp n lần */
+/* Nhại: nghe 1 lượt rồi tới khoảng lặng dài gấp SHADOW_X lần câu, lặp n lần */
+const SHADOW_X=2;
 function shadow(src,n,ui,cb){
  let k=0;const lap=()=>{if(k>=n)return cb();k++;ui(`Lượt ${k}/${n}: nghe`,0);const t=aTok+1;
-  play(src,{tick:ui.tick,end:()=>{const dur=(A.duration||2)*1000,t0=performance.now(),me=aTok;ui(`Lượt ${k}/${n}: đến em, đọc to theo nhịp`,1);
-   const f=()=>{if(me!==aTok)return;const x=(performance.now()-t0)/dur;if(x>=1){ui.tick&&ui.tick(-1);return lap()}ui.tick&&ui.tick(x*(A.duration||2));ui.bar&&ui.bar(x);play.raf=requestAnimationFrame(f)};f()},fail:()=>{k--;ui('Bấm lại để tiếp tục',0);cb(true)}})};lap()}
+  play(src,{tick:ui.tick,end:()=>{const dur=(A.duration||2)*1000,t0=performance.now(),me=aTok;ui(`Lượt ${k}/${n}: đến em, đọc to, không cần vội`,1);
+   const f=()=>{if(me!==aTok)return;const x=(performance.now()-t0)/(dur*SHADOW_X);if(x>=1){ui.tick&&ui.tick(-1);return lap()}ui.tick&&ui.tick(x*(A.duration||2));ui.bar&&ui.bar(x);play.raf=requestAnimationFrame(f)};f()},fail:()=>{k--;ui('Bấm lại để tiếp tục',0);cb(true)}})};lap()}
 
 /* Block 2: nạp cụm */
 function bLearn(el,d,st,fin){

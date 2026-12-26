@@ -104,7 +104,7 @@ function recStep(el,d,st,i,fin,back){
    <div class="row"><button class="btn sec" id="ps">Dừng ghi âm</button></div></div>`;
    const quit=()=>{R.tok++;R.sink=null;recStop();idle()};$('#ps').onclick=quit;KEYS={Escape:quit};
    let mx=5.5;
-   if(x.src){$('#tn').textContent='Nghe mẫu';const r=await new Promise(ok=>play(x.src,{end:()=>ok(1),fail:()=>ok(0)}));if(me!==R.tok)return;mx=Math.max(3,(A.duration||2)*1.6+1.8);if(!r){recStop();return idle('Loa bị chặn. Em bấm ghi âm lại.','bad')}}
+   if(x.src){$('#tn').textContent='Nghe mẫu';const r=await new Promise(ok=>play(x.src,{end:()=>ok(1),fail:()=>ok(0)}));if(me!==R.tok)return;mx=Math.max(3,(A.duration||2)*1.6+1.8,(A.duration||2)*SHADOW_X);if(!r){recStop();return idle('Loa bị chặn. Em bấm ghi âm lại.','bad')}}
    $('#tn').textContent='Đến em, đọc to';$('.rec').classList.add('me');
    const s=await capture(mx,(r,p)=>{const e=$('#lv');if(e)e.style.width=Math.min(100,r*500)+'%'});
    if(!s||me!==R.tok)return;
