@@ -7,7 +7,8 @@ const R={ctx:null,stream:null,node:null,tok:0,sink:null,mem:{},run:false};
 let _rdb=null;
 function rdb(){return _rdb||(_rdb=new Promise(ok=>{try{const q=indexedDB.open('toeic300rec',1);q.onupgradeneeded=()=>q.result.createObjectStore('seg');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}}))}
 const rkey=(d,i,k)=>KEY+'|'+d.id+'|'+i+'|'+k;
-async function rput(k,v){R.mem[k]=v;const db=await rdb();if(!db)return;return new Promise(ok=>{const t=db.transaction('seg','readwrite');t.objectStore('seg').put(v,k);t.oncomplete=()=>{delete R.mem[k];ok()};t.onerror=t.onabort=()=>ok()})}
+/* trả true khi đã nằm chắc trong máy; false: đoạn ghi chỉ còn trong bộ nhớ tạm của trang */
+async function rput(k,v){R.mem[k]=v;const db=await rdb();if(!db)return false;return new Promise(ok=>{try{const t=db.transaction('seg','readwrite');t.objectStore('seg').put(v,k);t.oncomplete=()=>{delete R.mem[k];ok(true)};t.onerror=t.onabort=()=>ok(false)}catch(e){ok(false)}})}
 async function rget(k){if(R.mem[k])return R.mem[k];const db=await rdb();if(!db)return null;return new Promise(ok=>{const q=db.transaction('seg').objectStore('seg').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}
 async function rclear(){R.mem={};const db=await rdb();if(!db)return;return new Promise(ok=>{const t=db.transaction('seg','readwrite'),s=t.objectStore('seg'),q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(String(c.key).startsWith(KEY+'|'))c.delete();c.continue()}};t.oncomplete=t.onerror=()=>ok()})}
 
@@ -31,6 +32,8 @@ function recAll(d,st,i){
 const recSt=(st,i)=>{const r=st.rec||(st.rec={});return r[i]||(r[i]={s:{}})};
 const segOk=s=>!!s&&(s.q===1||s.n>=2);
 const recMiss=(d,st,i)=>{const L=recItems(d,st,i),s=((st.rec||{})[i]||{s:{}}).s;return L.map((_,k)=>k).filter(k=>!segOk(s[k]))};
+/* bỏ dấu "đã ghi" của những đoạn không có trên máy này (ví dụ vừa khôi phục từ file sao lưu); trả về số đoạn thiếu */
+async function recAudit(d,st){if(st.au&&st.au.url&&st.au.sig===recSig(d,st))return 0;let n=0;for(const i of recBlocks(d,st)){const s=recSt(st,i).s;for(const k of Object.keys(s))if(!await rget(rkey(d,i,k))){delete s[k];n++}}if(n)save();return n}
 const recBlocks=(d,st)=>STEPS[d.type].map((s,i)=>i).filter(i=>recItems(d,st,i).length);
 
 /* ---------- micro ---------- */
@@ -54,14 +57,15 @@ const micErr=e=>{const n=e&&e.name;
  if(n==='NotReadableError')return'Micro đang bị một ứng dụng khác dùng (Zoom, Meet…). Em tắt ứng dụng đó rồi bấm ghi âm lại.';
  return'Trình duyệt này không ghi âm được. Em mở bài bằng Chrome hoặc Edge bản mới nhé.'};
 
-/* thu một đoạn: dừng khi em nói xong (im 0,8 giây) hoặc hết giờ */
+/* thu một đoạn: dừng khi em nói xong (im 1,5 giây) hoặc hết giờ */
+const SILENCE=1.5;
 function capture(maxS,onLv){return new Promise(ok=>{
  const rate=R.ctx.sampleRate,buf=[],lv=[],me=R.tok;let n=0,first=-1,last=-1,run=0;
  R.sink=f=>{let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const r=Math.sqrt(s/f.length);buf.push(f);lv.push(r);n+=f.length;const t=n/rate;
   if(r>.011){run++;if(run>=2){if(first<0)first=buf.length-2;last=buf.length-1}}else run=0;
   onLv&&onLv(r,t/maxS);
   const quiet=last>=0?(buf.length-1-last)*f.length/rate:0;
-  if(t>=maxS||first>=0&&t>.9&&quiet>=.8){R.sink=null;fin()}};
+  if(t>=maxS||first>=0&&t>.9&&quiet>=SILENCE){R.sink=null;fin()}};
  async function fin(){if(me!==R.tok)return ok(null);const sz=buf[0].length,pad=Math.ceil(.22*rate/sz),v=first>=0&&(last-first+1)*sz/rate>.12;
   const a=v?Math.max(0,first-pad):0,b=v?Math.min(buf.length-1,last+pad):buf.length-1,x=new Float32Array((b-a+1)*sz);for(let i=a;i<=b;i++)x.set(buf[i],(i-a)*sz);
   ok({pcm:await to24(x,rate),q:v?1:0})}
@@ -104,11 +108,11 @@ function recStep(el,d,st,i,fin,back){
    <div class="row"><button class="btn sec" id="ps">Dừng ghi âm</button></div></div>`;
    const quit=()=>{R.tok++;R.sink=null;recStop();idle()};$('#ps').onclick=quit;KEYS={Escape:quit};
    let mx=5.5;
-   if(x.src){$('#tn').textContent='Nghe mẫu';const r=await new Promise(ok=>play(x.src,{end:()=>ok(1),fail:()=>ok(0)}));if(me!==R.tok)return;mx=Math.max(3,(A.duration||2)*1.6+1.8,(A.duration||2)*SHADOW_X);if(!r){recStop();return idle('Loa bị chặn. Em bấm ghi âm lại.','bad')}}
+   if(x.src){$('#tn').textContent='Nghe mẫu';const r=await new Promise(ok=>play(x.src,{end:()=>ok(1),fail:()=>ok(0)}));if(me!==R.tok)return;mx=Math.max(3,(A.duration||2)*SHADOW_X+SILENCE+.5);if(!r){recStop();return idle('Loa bị chặn. Em bấm ghi âm lại.','bad')}}
    $('#tn').textContent='Đến em, đọc to';$('.rec').classList.add('me');
    const s=await capture(mx,(r,p)=>{const e=$('#lv');if(e)e.style.width=Math.min(100,r*500)+'%'});
    if(!s||me!==R.tok)return;
-   await rput(rkey(d,i,k),s.pcm);const o=rs.s[k];rs.s[k]={q:s.q,n:((o&&o.n)||0)+1,t:Date.now(),d:+(s.pcm.length/RRATE).toFixed(2)};save();done++;
+   if(!await rput(rkey(d,i,k),s.pcm))alarm('Máy này không lưu được bài ghi âm. Em nộp bài trước khi đóng hoặc tải lại trang nhé.');const o=rs.s[k];rs.s[k]={q:s.q,n:((o&&o.n)||0)+1,t:Date.now(),d:+(s.pcm.length/RRATE).toFixed(2)};save();done++;
    lastAct=Date.now();
   }
   recStop();idle();
@@ -119,6 +123,7 @@ function recStep(el,d,st,i,fin,back){
 /* ---------- gộp tất cả thành một file mp3 ---------- */
 function lame(){return window.lamejs?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/lame.min.js';s.onload=ok;s.onerror=()=>no(new Error('không tải được bộ gộp âm thanh'));document.head.appendChild(s)})}
 async function recMerge(d,st,onP){
+ if(await recAudit(d,st)){const e=new Error('có đoạn ghi âm không còn trên máy này, em ghi lại các bài báo thiếu');e.miss=1;throw e}
  await lame();const gap=n=>new Int16Array(Math.round(RRATE*n)),beep=()=>{const z=new Int16Array(RRATE*.18|0);for(let i=0;i<z.length;i++)z[i]=Math.sin(2*Math.PI*660*i/RRATE)*5000*Math.min(1,i/300,(z.length-i)/300);return z};
  const parts=[],T=[];let n=0;const add=p=>{parts.push(p);n+=p.length};
  for(const i of recBlocks(d,st)){const L=recItems(d,st,i),rs=recSt(st,i),row={i,name:STEPS[d.type][i][0],t:0,its:[]};if(parts.length)add(gap(.5));add(beep());add(gap(.45));row.t=n/RRATE;

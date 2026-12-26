@@ -140,3 +140,8 @@ tr.cur td{background:var(--pri2);font-weight:600}
 @media(max-width:520px){main{padding-left:16px;padding-right:16px}.abcd button{width:auto;flex:1}.fin h2{font-size:29px}.hero .say{left:10px;right:10px;padding:8px 12px;gap:12px}}
 .steps button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 @media(max-width:820px){.steps button.on b{white-space:nowrap}.steps button.on{flex:0 0 auto}}
+
+/* cảnh báo không lưu được, tab trùng */
+#alarm{background:var(--bad);color:#fff;font-weight:700;padding:12px 20px;text-align:center;position:sticky;top:0;z-index:40}
+#frozen{position:fixed;inset:0;z-index:60;background:#171a2bcc;display:grid;place-items:center;padding:16px}#frozen .card{max-width:520px;margin:0}
+#fb{scroll-margin-bottom:14px}

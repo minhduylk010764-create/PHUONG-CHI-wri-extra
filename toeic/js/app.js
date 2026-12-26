@@ -21,10 +21,22 @@ const vn=s=>s?s.split('-').reverse().slice(0,2).join('/'):'';
 
 /* ---------- lưu trữ ---------- */
 let S={v:1,name:'',srs:{},blind:{},days:{},hl:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S=Object.assign(S,o)}catch(e){}
+let lastRaw=null; /* bản lưu gần nhất tab này biết; khác đi nghĩa là tab khác vừa lưu */
+try{lastRaw=localStorage.getItem(KEY);const o=JSON.parse(lastRaw);if(o&&o.v===1)S=Object.assign(S,o)}catch(e){}
 let canSave=true,savedMsg='Bài tự lưu trên máy này';const sv=t=>{savedMsg=t;const e=$('#saved');if(e)e.textContent=t};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));const d=new Date();sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
- catch(e){if(canSave){canSave=false;sv('Trình duyệt này không cho lưu bài. Đừng đóng trang khi đang làm dở.')}}}
+/* thông báo quan trọng, luôn hiện ở mọi cỡ màn hình */
+function alarm(t){let e=$('#alarm');if(!e){e=document.createElement('div');e.id='alarm';e.setAttribute('role','alert');document.body.prepend(e)}e.textContent=t}
+const saveBad=()=>{if(canSave){canSave=false;sv('Chưa lưu được bài')}alarm('Trình duyệt này không lưu được bài. Em đừng đóng trang khi đang làm dở, và báo thầy nhé.')};
+/* hai tab cùng mở: tab nào thấy bản lưu mới hơn thì dừng lại, không ghi đè */
+let frozen=false;
+function freeze(){if(frozen)return;frozen=true;stop();recStop();clearTimeout(Q.t);cancelAnimationFrame(Q.raf);KEYS={};
+ const d=document.createElement('div');d.id='frozen';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','fzt');d.innerHTML='<div class="card"><h2 id="fzt">Em đang mở bài ở một tab khác</h2><p>Tab này tạm dừng để không ghi đè lên bài của tab kia. Em đóng tab này, hoặc bấm nút dưới để học tiếp ở đây với bài mới nhất.</p><button class="btn" id="fz">Học tiếp ở tab này</button></div>';
+ document.body.appendChild(d);$('#top').inert=$('#main').inert=true;$('#fz').onclick=()=>location.reload();$('#fz').focus()}
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==lastRaw)freeze()});
+addEventListener('pageshow',e=>{if(e.persisted)try{if(localStorage.getItem(KEY)!==lastRaw)freeze()}catch(x){}});
+function save(){if(frozen)return;try{if(localStorage.getItem(KEY)!==lastRaw)return freeze();const t=JSON.stringify(S);localStorage.setItem(KEY,t);lastRaw=t;const d=new Date();
+  if(!canSave){canSave=true;const a=$('#alarm');if(a)a.remove()}sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+ catch(e){saveBad()}}
 const DS=id=>S.days[id]||(S.days[id]={start:0,active:0,ok:{},b:{}});
 
 /* ---------- âm thanh ---------- */
@@ -153,7 +165,7 @@ function pageHome(){
  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toeic-sao-luu-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
  $('#im').onclick=()=>$('#imf').click();
  $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.v!==1||!o.srs||!o.days)throw 0;if(!confirm('Thay toàn bộ tiến độ trên máy này bằng file sao lưu?'))return;S=Object.assign({v:1,name:'',srs:{},blind:{},days:{},hl:{}},o);save();location.reload()}).catch(()=>note('File này không phải file sao lưu của trang.'))};
- $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ trên máy này? Việc này không hoàn tác được.')){try{localStorage.removeItem(KEY)}catch(e){}rclear().then(()=>{location.hash='#lich-hoc';location.reload()})}};
+ $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ trên máy này? Việc này không hoàn tác được.')){try{localStorage.removeItem(KEY);lastRaw=null;frozen=true}catch(e){}rclear().then(()=>{location.hash='#lich-hoc';location.reload()})}};
  if(window.GVPREVIEW)['ex','im','rs'].forEach(i=>$('#'+i).hidden=true);
  setView('home');
 }
@@ -219,7 +231,7 @@ function runQuiz(el,st,qs,o){
  function ask(){
   clearTimeout(Q.t);cancelAnimationFrame(Q.raf);
   if(q.pos>=q.queue.length){const bad=q.redo||[];if(bad.length){q.queue=shuf(bad);q.redo=[];q.pos=0;q.round++;save()}else{q.over=1;save();return summary()}}
-  $('#main').classList.add('focus');
+  $('#main').classList.add('focus');window.scrollTo(0,0);
   const i=q.queue[q.pos],c=q.list[i];let answered=false,t0=0;
   el.innerHTML=`<p class="mute" style="margin:0">${q.round>1?`Làm lại câu sai, còn ${q.queue.length-q.pos}`:`Câu ${q.pos+1}/${q.queue.length}`}</p>${head()}<div class="clock"><i id="ck"></i></div><div class="${c.kind==='img'?'qz':''}"><div class="opts ${c.kind==='img'?'im':''}">${c.opts.map((x,k)=>c.kind==='img'?`<button class="opt" data-k="${k}" aria-label="Ảnh ${k+1}"><img src="${F(x)}" alt=""><span class="n">${k+1}</span></button>`:`<button class="opt t" data-k="${k}"><span class="n">${k+1}</span>${esc(x)}</button>`).join('')}</div><div id="fb" aria-live="polite">${c.kind==='txt'&&c.id?'<p class="mute">Đọc nhanh bốn phương án. Loa sẽ phát sau 5 giây, em chọn cụm cùng nghĩa.</p>':''}</div></div>`;
   const nx=q.queue[q.pos+1];if(nx!=null)pre(q.list[nx].src);
@@ -230,7 +242,7 @@ function runQuiz(el,st,qs,o){
    $$('.opt').forEach((b,j)=>{b.disabled=true;if(j===c.ans)b.classList.add('good');else if(j===k)b.classList.add('miss')});
    if(ok){$('#fb').innerHTML=`<div class="fb ok">Đúng${rt>0&&rt<1?', dưới 1 giây':''}. <span lang="en">${esc(c.say)}</span>${c.vi?': '+esc(c.vi):''}</div>`;Q.t=setTimeout(ask,900);KEYS={Enter:ask}}
    else{$('#fb').innerHTML=`<div class="fb bad">${k<0?'Hết 3 giây':'Chưa đúng'}. Loa vừa đọc: <span lang="en">${esc(c.say)}</span>${c.vi?', '+esc(c.vi):''}</div><div class="row"><button class="btn sec" id="re">Nghe lại</button><button class="btn auto" id="nx">Câu tiếp theo</button></div>`;
-    $('#re').onclick=()=>play(c.src);$('#nx').onclick=ask;KEYS={Enter:ask,Tab:()=>play(c.src)};play(c.src)}
+    $('#re').onclick=()=>play(c.src);$('#nx').onclick=ask;KEYS={Enter:ask,Tab:()=>play(c.src)};$('#fb').scrollIntoView({block:'nearest'});play(c.src)}
   };
   $$('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));KEYS={};[1,2,3,4].forEach(n=>{if(n<=c.opts.length)KEYS[n]=()=>pick(n-1)});
   const fire=()=>play(c.src,{fail:()=>{$('#fb').innerHTML='<button class="btn" id="rp">Nghe câu này</button>';$('#rp').onclick=()=>{$('#fb').innerHTML='';fire()}},end:()=>{t0=performance.now();const f=()=>{if(answered)return;const r=1-(performance.now()-t0)/(LIMIT*1000);if($('#ck'))$('#ck').style.transform=`scaleX(${Math.max(0,r)})`;if(r<=0)return pick(-1);Q.raf=requestAnimationFrame(f)};f();}});
@@ -437,8 +449,9 @@ const RCSS=`<style>.rpt{font:13px/1.45 'Source Sans Pro',Arial,sans-serif;color:
 function lib(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html2pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('không tải được bộ tạo PDF'));document.head.appendChild(s)})}
 let busy=false;
 const steps=(d,st)=>STEPS[d.type].slice(0,-1).filter((_,i)=>st.ok[i]).length;
-function bSubmit(el,d,st){
- const nxt=DAYS[DAYS.indexOf(d)+1],RB=recBlocks(d,st),lack=RB.filter(i=>recMiss(d,st,i).length),again=()=>{if(el.isConnected)bSubmit(el,d,st)};
+function bSubmit(el,d,st,checked){
+ const nxt=DAYS[DAYS.indexOf(d)+1],RB=recBlocks(d,st),lack=RB.filter(i=>recMiss(d,st,i).length),again=()=>{if(el.isConnected)bSubmit(el,d,st,true)};
+ if(!checked)recAudit(d,st).then(n=>{if(n&&el.isConnected&&$('#send')&&!busy){again();note(`Có ${n} đoạn ghi âm không còn trên máy này. Em ghi lại các bài báo thiếu nhé.`)}});
  const q=(st.b.final||{}).q,m=st.b.mini,dc=st.b.dict&&st.b.dict.r?Object.values(st.b.dict.r):[],hit=q?Object.values(q.first).filter(Boolean).length:0;
  const cel=st.done?`<div class="card res fin">${ring(steps(d,st),STEPS[d.type].length-1)}<div><h2>Em đã học xong buổi này</h2><dl>${q?`<div><dt>phản xạ đúng lần đầu</dt><dd>${hit}/${q.list.length}</dd></div>`:''}${dc.length?`<div><dt>chép chính tả</dt><dd>${dc.filter(x=>x.ok).length}/${dc.length}</dd></div>`:''}${m&&m.i?`<div><dt>câu Part 1</dt><dd>${P1(d).filter((x,i)=>m.a[i]===x.answer).length}/${P1(d).length}</dd></div>`:''}<div><dt>học liên tiếp</dt><dd>${streak()} ngày</dd></div><div><dt>lộ trình 16 tuần</dt><dd>${pct(journey().done,journey().n)}</dd></div></dl></div></div>`:'';
  el.innerHTML=cel+`<div class="card"><h2>Nộp bài</h2><p>Học viên: <b>${esc(S.name)||'chưa nhập tên'}</b>. Thời gian học thật: ${Math.max(1,Math.round(st.active/60000))} phút.</p>
@@ -458,7 +471,7 @@ function bSubmit(el,d,st){
   recUpload(d,st,t=>say('warn',t)).then(()=>{say('warn','Đang tạo PDF…');return mk()})
   .then(([w,s])=>w.outputPdf('datauristring').then(pdf=>{say('warn','Đang gửi PDF lên Drive của thầy…');const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);return sendForm(sid,JSON.stringify({sid,student:S.name.trim(),lesson:lesson(d),pdf,summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')}))}))
   .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error||'lỗi máy chủ');st.link=r.url;save();if($('#msg')){$('#msg').innerHTML='<div class="fb ok">Đã nộp.</div>';show()}})
-  .catch(e=>{if(e.miss)again();say('bad','Chưa nộp được ('+e.message+'). Em kiểm tra mạng rồi bấm lại, bài ghi âm vẫn còn trong máy. Nếu vẫn lỗi, em tải PDF và file ghi âm về máy rồi gửi thầy.')}).then(()=>{busy=false;if($('#send'))$('#send').disabled=RB.some(i=>recMiss(d,st,i).length)})};
+  .catch(e=>{if(e.miss)again();say('bad',e.miss?'Chưa nộp được: '+e.message+'.':'Chưa nộp được ('+e.message+'). Em kiểm tra mạng rồi bấm lại, bài ghi âm vẫn còn trong máy. Nếu vẫn lỗi, em tải PDF và file ghi âm về máy rồi gửi thầy.')}).then(()=>{busy=false;if($('#send'))$('#send').disabled=RB.some(i=>recMiss(d,st,i).length)})};
  if(window.GVPREVIEW){$('#dl').hidden=true;if($('#dm'))$('#dm').hidden=true}
  setView(d.id+'/nop');
 }
