@@ -2,12 +2,68 @@
 <html lang="vi"><head>
 <meta charset="utf-8">
 <script id="fx-warn-js">(function(){var shown=false;
-function box(id,bg,txt,btn){var d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483646;background:'+bg+';color:#fff;font:600 14px/1.45 sans-serif;padding:9px 12px;border-radius:10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)';d.appendChild(document.createTextNode(txt+' '));if(btn){var b=document.createElement('button');b.type='button';b.textContent=btn;b.style.cssText='margin-left:8px;border:0;border-radius:8px;padding:4px 12px;font-weight:700;cursor:pointer';b.onclick=function(){d.remove();try{sessionStorage.setItem(id,'1')}catch(e){}};d.appendChild(b)}document.body.appendChild(d);return d}
+function box(id,bg,txt,btn){var d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483646;background:'+bg+';color:#fff;font:600 14px/1.45 sans-serif;padding:9px 12px;border-radius:10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)';d.appendChild(document.createTextNode(txt+' '));if(btn){var b=document.createElement('button');b.type='button';b.textContent=btn;b.style.cssText='margin-left:8px;border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;background:#1E5BC6;color:#fff';b.onclick=function(){d.remove();try{sessionStorage.setItem(id,'1')}catch(e){}};d.appendChild(b)}document.body.appendChild(d);return d}
 function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
 function warn(){if(shown)return;shown=true;ready(function(){var t=document.getElementById('fx-tip');if(t)t.remove();box('fx-nosave','#B91C1C','Trình duyệt này KHÔNG lưu được bài. Em mở link bằng Chrome hoặc Safari (không dùng chế độ ẩn danh, không mở trong Zalo).')})}
 try{localStorage.setItem('fx-t','1');localStorage.removeItem('fx-t')}catch(e){warn()}
 try{var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return o.call(this,k,v)}catch(e){var ls=false;try{ls=this===window.localStorage}catch(x){}if(ls)warn();throw e}}}catch(e){}
-ready(function(){if(shown)return;try{if(sessionStorage.getItem('fx-tip'))return}catch(e){}box('fx-tip','#1F4E79','Để không mất bài: luôn mở đúng link thầy gửi, cùng một máy, cùng một trình duyệt.','Đã hiểu')})})();</script>
+ready(function(){if(shown)return;try{if(sessionStorage.getItem('fx-tip'))return}catch(e){}var d=box('fx-tip','#0F2A5C','Để không mất bài: luôn mở đúng link thầy gửi, cùng một máy, cùng một trình duyệt.','Đã hiểu');
+/* trang khung U7/U8: dải nhắc nằm trong trang, ngay dưới thanh trên, không che nút nào */
+var m=document.querySelector('body>main'),t=document.querySelector('body>.bar');if(m&&t){d.style.cssText='background:#FFF4CC;color:#5A4200;border-bottom:1px solid #FFC21A;padding:8px 14px;text-align:center;font-weight:600;font-size:16px;line-height:1.4';m.parentNode.insertBefore(d,m)}})})();</script>
+<script id="giu-js">/* GIỮ BÀI – đoạn mã dùng chung cho mọi trang HTML bài tập (26/12/2026). Gắn bằng gan_giu.py, không sửa trong file bài.
+   1. Mở cùng một bài ở hai cửa sổ: chỉ cửa sổ đang dùng được ghi; quay lại cửa sổ cũ thì trang tự mở bản mới nhất, không đè bài.
+   2. Máy hoặc trình duyệt tắt đột ngột: mỗi lần lưu có thêm bản dự phòng trong IndexedDB (ghi thẳng xuống đĩa); lần mở sau, nếu bản dự phòng mới hơn thì tự khôi phục.
+   Số lượt lưu nằm ở localStorage "<key>-own" = "<cửa sổ>|<số>"; bản dự phòng ở IndexedDB "<key>-bk". Key bài làm giữ nguyên nên bài đang làm dở không mất. */
+window.GIU=(function(K,SH){
+"use strict";
+let ls;try{ls=window.localStorage;ls.getItem(K)}catch(e){return null}
+const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),OWN=K+"-own",keys=SH?[K,SH]:[K],
+ proto=Object.getPrototypeOf(ls),set0=proto.setItem,rm0=proto.removeItem,recs=new Set();
+let seen=0,gone=false,wait=0,bt=0,bt0=0,looked=false;
+const rd=()=>{const a=(ls.getItem(OWN)||"").split("|");return{id:a[0]||"",n:+a[1]||0}};
+const wr=(who,n)=>{try{set0.call(ls,OWN,who+"|"+n);return true}catch(e){return false}};
+const own=()=>{if(wr(id,seen)&&!looked){looked=true;look()}};
+function flag(k,v){try{if(v===undefined){const x=sessionStorage.getItem(K+k);sessionStorage.removeItem(K+k);return x}sessionStorage.setItem(K+k,v)}catch(e){}return null}
+function again(why){gone=true;flag("-moi",why);location.reload()}
+
+/* ---- một cửa sổ được ghi ---- */
+const busy=()=>{let b=false;recs.forEach(r=>{if(r.state==="inactive")recs.delete(r);else b=true});return b};
+function check(){if(gone||document.hidden)return;const o=rd();
+ if(o.n!==seen){if(busy()){if(!wait)wait=setInterval(()=>{if(busy())return;clearInterval(wait);wait=0;setTimeout(check,900)},400);return}again("2");return}
+ if(o.id!==id)own()}
+/* ghi hoặc xóa bài: cửa sổ không giữ quyền thì bỏ qua */
+function guard(k,v,run){if(gone)return;const o=rd();if(o.id!==id)return;
+ if(v!==null&&ls.getItem(k)===v)return;run();if(wr(id,o.n+1))seen=o.n+1;later()}
+function attach(w){try{if(w.__giu)return;w.__giu=1;const S=w.localStorage,P=w.Storage.prototype,s1=P.setItem,r1=P.removeItem;
+  P.setItem=function(k,v){if(this===S&&keys.indexOf(k)>=0)return guard(k,String(v),()=>s1.call(this,k,v));return s1.apply(this,arguments)};
+  P.removeItem=function(k){if(this===S&&keys.indexOf(k)>=0)return guard(k,null,()=>r1.call(this,k));return r1.apply(this,arguments)};
+  w.addEventListener("focus",check);["pointerdown","keydown","input","change"].forEach(t=>w.addEventListener(t,check,true));
+  if(w.MediaRecorder){const R=w.MediaRecorder.prototype,st=R.start;R.start=function(){recs.add(this);return st.apply(this,arguments)}}
+  /* bản ghi âm mới cũng tính là một lượt lưu, để cửa sổ kia biết mà mở lại */
+  if(w.IDBObjectStore)["put","delete","clear"].forEach(m=>{const Q=w.IDBObjectStore.prototype,f=Q[m];Q[m]=function(){const r=f.apply(this,arguments);
+   if(this.transaction.db.name.slice(-3)!=="-bk"){const o=rd();if(wr(o.id,o.n+1)&&o.id===id)seen=o.n+1}return r}})}catch(e){}}
+
+/* ---- bản dự phòng chống tắt máy đột ngột ---- */
+let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(K+"-bk",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+function later(){const n=Date.now();if(!bt)bt0=n;clearTimeout(bt);bt=setTimeout(back,n-bt0>3000?0:500)}
+function back(){clearTimeout(bt);bt=0;if(gone||rd().id!==id)return Promise.resolve();const v={n:seen,v:keys.map(k=>ls.getItem(k))};
+ return db().then(d=>new Promise(ok=>{let t;try{t=d.transaction("a","readwrite",{durability:"strict"})}catch(e){t=d.transaction("a","readwrite")}t.objectStore("a").put(v,"x");t.oncomplete=t.onerror=t.onabort=()=>ok()})).catch(()=>{})}
+function look(){const n0=seen;db().then(d=>new Promise((ok,no)=>{const q=d.transaction("a").objectStore("a").get("x");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(b=>{
+  if(!b||!(b.n>n0)||gone||rd().id!==id)return;if(flag("-kp")){return}
+  try{keys.forEach((k,i)=>{if(b.v[i]==null)rm0.call(ls,k);else set0.call(ls,k,b.v[i])})}catch(e){return}
+  if(!wr(id,b.n+1))return;flag("-kp","1");again("k")}).catch(()=>{})}
+
+/* PDF: iPhone và iPad không vẽ được ảnh quá 16,7 triệu điểm (bài dài sẽ ra trang trắng) nên giảm độ nét vừa đủ */
+function scale(html){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),max=ios?14e6:2e8,maxH=ios?16000:32000;
+ const d=document.createElement("div");d.style.cssText="position:absolute;left:-9999px;top:0;width:760px";d.innerHTML=html;document.body.appendChild(d);const h=d.scrollHeight*1.12+600;d.remove();
+ return Math.max(.8,Math.min(2,Math.floor(100*Math.min(Math.sqrt(max/(760*h)),maxH/h))/100))}
+
+seen=rd().n;attach(window);if(!document.hidden)own();
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(bt)back()}else check()});
+addEventListener("pageshow",e=>{if(e.persisted)check()});addEventListener("pagehide",()=>{if(bt)back()});
+document.addEventListener("DOMContentLoaded",()=>{const w=flag("-moi");if(!w)return;setTimeout(()=>{const t=document.getElementById("toast");if(!t)return;
+ t.textContent=w==="k"?"Đã khôi phục bài làm gần nhất của em.":"Bài này đang mở ở 2 cửa sổ. Đây là bản mới nhất.";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),5000)},400)});
+return{attach,scale,back}})("u8l-pre-v1",null);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pre-class Listening – Unit 8</title>
 <script>window.__stopRec=function(){};window.__mkRec=function(){};window.__hasRec=function(){return false}</script>
@@ -443,7 +499,11 @@ iframe#sh{width:100%;height:calc(100dvh - 190px);min-height:480px;border:2px sol
 .rpt{width:760px;background:#fff;color:#111;font:13px/1.5 "Source Sans Pro",Arial,sans-serif;padding:26px}.rpt h3{font-size:20px;margin:0 0 4px;color:#0f2a5c}.rpt h4{font-size:15px;margin:0 0 6px;color:#1e5bc6}.rpt .rp{border:1px solid #ccd;border-radius:10px;padding:10px 14px;margin:10px 0;page-break-inside:avoid}.rpt p{margin:3px 0}.rpt table{border-collapse:collapse;width:100%;font-size:12px}.rpt td,.rpt th{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}.rpt .ok{color:#18864f;font-weight:700}.rpt .no{color:#c8302a;font-weight:700}.rpt .aud{background:#fff4cc;border:2px solid #ffc21a;border-radius:10px;padding:10px 14px;margin:10px 0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;transition:transform .3s;z-index:60;max-width:90vw;text-align:center;border:1px solid var(--gold);visibility:hidden}.toast.show{transform:translateX(-50%);visibility:visible}
 @media(prefers-reduced-motion:reduce){.drawer,.toast{transition:none}}
-</style></head>
+</style><style id="giu-css">@media(min-width:760px){.bar{padding-right:320px}#saved{left:auto;bottom:auto;top:9px;right:10px;z-index:21;background:none;border:0;color:#dce8ff;padding:0;font-size:14px}#saved button{min-height:32px;background:#ffffff22;color:#fff}}
+@media(max-width:759.9px){html{scroll-padding-bottom:50px}body{padding-bottom:40px}#saved{left:0;right:0;bottom:0;justify-content:space-between;border-radius:0;border-width:1px 0 0;background:#fff;padding:3px 10px 3px 14px;min-height:38px}#saved button{min-height:30px}.toast{bottom:52px}}
+@media(max-width:700px){table.mt{table-layout:fixed}table.mt,table.mt tbody{display:block;width:100%}.mt .gap select{min-width:0;width:0}}
+.note .gap select{max-width:260px}</style>
+</head>
 <body>
 <div class="bar"><button id="menuBtn" aria-label="Mở danh sách bài" aria-expanded="false" aria-controls="drawer">☰</button><b id="curT"></b></div>
 <div class="shade" id="shade" hidden></div>
@@ -931,7 +991,7 @@ $("#send").onclick=async()=>{if(busy)return;const status=$("#status");status.cla
      if(!res||!res.url)throw new Error("audio: "+(res&&res.error||"máy chủ không trả link"));u=res.url;st.aud={url:u,sig:sig};save()}}
    aud={url:u,dur:m.dur,marks:m.marks}}
   status.textContent="Đang tạo file PDF…";$("#report").innerHTML=reportHTML(aud);const src='<div class="rpt">'+$("#report").innerHTML+"</div>";scrollTo(0,0);
-  const opt={margin:8,filename:"bai-lam.pdf",image:{type:"jpeg",quality:.92},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","avoid-all"]},enableLinks:true};
+  const opt={margin:8,filename:"bai-lam.pdf",image:{type:"jpeg",quality:.92},html2canvas:{scale:window.GIU?GIU.scale(src):2,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","avoid-all"]},enableLinks:true};
   const uri=await html2pdf().set(opt).from(src).outputPdf("datauristring");
   if(PREVIEW){const bin=atob(uri.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);dl(new Blob([u8],{type:"application/pdf"}),"bai-lam-unit8-listening.pdf");status.textContent="Bản xem thử: đã tải file PDF về máy, không gửi đi đâu. Bản chính sẽ đưa lên Drive và hiện link PDF ở đây.";return}
   status.textContent="Đang tải PDF lên Drive của thầy…";const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
