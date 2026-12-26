@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
+<script id="fx-warn-js">(function(){var shown=false;
+function box(id,bg,txt,btn){var d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483646;background:'+bg+';color:#fff;font:600 14px/1.45 sans-serif;padding:9px 12px;border-radius:10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)';d.appendChild(document.createTextNode(txt+' '));if(btn){var b=document.createElement('button');b.type='button';b.textContent=btn;b.style.cssText='margin-left:8px;border:0;border-radius:8px;padding:4px 12px;font-weight:700;cursor:pointer';b.onclick=function(){d.remove();try{sessionStorage.setItem(id,'1')}catch(e){}};d.appendChild(b)}document.body.appendChild(d);return d}
+function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
+function warn(){if(shown)return;shown=true;ready(function(){var t=document.getElementById('fx-tip');if(t)t.remove();box('fx-nosave','#B91C1C','Trình duyệt này KHÔNG lưu được bài. Em mở link bằng Chrome hoặc Safari (không dùng chế độ ẩn danh, không mở trong Zalo).')})}
+try{localStorage.setItem('fx-t','1');localStorage.removeItem('fx-t')}catch(e){warn()}
+try{var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return o.call(this,k,v)}catch(e){var ls=false;try{ls=this===window.localStorage}catch(x){}if(ls)warn();throw e}}}catch(e){}
+ready(function(){if(shown)return;try{if(sessionStorage.getItem('fx-tip'))return}catch(e){}box('fx-tip','#1F4E79','Để không mất bài: luôn mở đúng link thầy gửi, cùng một máy, cùng một trình duyệt.','Đã hiểu')})})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cambridge IELTS 20 · Test 1 · Section 1 (Restaurants, Q1–10) · Bài bổ trợ Listening</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -599,7 +606,7 @@
     document.getElementById('intro').style.display = on ? '' : 'none';
     document.getElementById('overall').style.display = on ? 'none' : '';
   }
-  const HL_STEPS = '<ol class="hl-steps"><li><b>Một từ:</b> đưa chuột vào từ đó rồi <b>bấm chuột phải</b>.</li><li><b>Cả cụm từ:</b> bôi đen cụm từ rồi <b>bấm chuột phải</b> vào chỗ vừa bôi đen.</li><li>Chọn <b>1 trong 3 màu</b> (vàng, xanh lá, hồng) ở bảng nhỏ hiện ra.</li><li>Muốn xóa: bấm chuột phải vào chỗ đã tô rồi chọn <b>Bỏ highlight</b>.</li><li><b>Máy tính bảng, điện thoại:</b> nhấn giữ để bôi đen chữ, rồi chọn màu ở thanh nhỏ hiện ra.</li></ol><p class="hl-note">Em highlight được ở <b>câu hỏi, đáp án và đoạn văn</b>. Các chỗ em highlight được lưu lại và <b>gửi cho thầy khi em nộp bài</b>.</p>';
+  const HL_STEPS = '<ol class="hl-steps"><li><b>Tô màu:</b> bấm chuột phải vào từ (hoặc bôi đen cụm từ rồi bấm chuột phải), chọn màu.</li><li><b>Xóa:</b> bấm chuột phải vào chỗ đã tô, chọn <b>Bỏ highlight</b>.</li><li><b>Điện thoại:</b> nhấn giữ để bôi đen, rồi chọn màu.</li></ol><p class="hl-note">Chỗ em tô được gửi cho thầy khi nộp bài.</p>';
   function hlTryHtml(){ return '<div class="hl-trybox"><b>Tập thử:</b> bấm chuột phải vào từ <b>quiet</b> trong câu dưới và chọn một màu.<div class="hl-try">She is looking for a quiet restaurant near the station.</div><div class="hl-tryfb"></div></div>'; }
   function hlGuideOpen(){
     let d = document.getElementById('hlguide');
@@ -812,8 +819,8 @@
     }
     if (s.wrong > HINT_AFTER) showHint(ti, ii);
     if (s.revealed){ const a = document.getElementById('ans-' + ti + '-' + ii); a.textContent = 'Đáp án: ' + answerText(it) + ' (câu này không được tính điểm)'; a.classList.add('show'); }
-    if (s.done && it.explain && !s.revealed){ const a = document.getElementById('ans-' + ti + '-' + ii); a.className = 'ansbox show expl'; a.innerHTML = '' + it.explain; }
-    if (s.done && it.explain && s.revealed){ const a = document.getElementById('ans-' + ti + '-' + ii); a.innerHTML = esc(a.textContent) + '<br>' + it.explain; }
+    if (s.done && it.explain && !s.revealed){ const a = document.getElementById('ans-' + ti + '-' + ii); a.className = 'ansbox show expl'; a.innerHTML = '' + String(it.explain).replace(/([.!?]) (?=[A-ZÀ-Ỹ“Đ])/g, '$1<br>'); }
+    if (s.done && it.explain && s.revealed){ const a = document.getElementById('ans-' + ti + '-' + ii); a.innerHTML = esc(a.textContent) + '<br>' + String(it.explain).replace(/([.!?]) (?=[A-ZÀ-Ỹ“Đ])/g, '$1<br>'); }
     if (it.type === 'mc' || it.type === 'mc2'){
       const btns = el.querySelectorAll('.opt'), ans = keys(it).map(Number);
       if (s.done){ btns.forEach(b=>{ b.disabled = true; b.classList.remove('sel'); }); ans.forEach(x=> btns[x].classList.add(s.revealed ? 'rev' : 'ok')); }

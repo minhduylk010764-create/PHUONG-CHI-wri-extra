@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script id="fx-warn-js">(function(){var shown=false;
+function box(id,bg,txt,btn){var d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483646;background:'+bg+';color:#fff;font:600 14px/1.45 sans-serif;padding:9px 12px;border-radius:10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)';d.appendChild(document.createTextNode(txt+' '));if(btn){var b=document.createElement('button');b.type='button';b.textContent=btn;b.style.cssText='margin-left:8px;border:0;border-radius:8px;padding:4px 12px;font-weight:700;cursor:pointer';b.onclick=function(){d.remove();try{sessionStorage.setItem(id,'1')}catch(e){}};d.appendChild(b)}document.body.appendChild(d);return d}
+function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
+function warn(){if(shown)return;shown=true;ready(function(){var t=document.getElementById('fx-tip');if(t)t.remove();box('fx-nosave','#B91C1C','Trình duyệt này KHÔNG lưu được bài. Em mở link bằng Chrome hoặc Safari (không dùng chế độ ẩn danh, không mở trong Zalo).')})}
+try{localStorage.setItem('fx-t','1');localStorage.removeItem('fx-t')}catch(e){warn()}
+try{var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return o.call(this,k,v)}catch(e){var ls=false;try{ls=this===window.localStorage}catch(x){}if(ls)warn();throw e}}}catch(e){}
+ready(function(){if(shown)return;try{if(sessionStorage.getItem('fx-tip'))return}catch(e){}box('fx-tip','#1F4E79','Để không mất bài: luôn mở đúng link thầy gửi, cùng một máy, cùng một trình duyệt.','Đã hiểu')})})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mindset 1 - Unit 6: Bài bổ trợ 2 (Từ nhỏ & Dò đường)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -864,13 +871,50 @@
     toast('Đã xuất bản học viên.');
   }
 
+  /* ---------- LƯU NHÁP (DRAFT-2026-12-26) ---------- */
+  const DKEY = 'bt-draft:' + location.pathname;
+  let draftTimer = null;
+  function draftSave(){
+    if (teacherMode) return;
+    const f = {}; document.querySelectorAll('input[id^="inp-"], select[id^="psel-"]').forEach(e=>{ f[e.id] = e.value; });
+    const h = {}; Object.keys(hl).forEach(k=>{ h[k] = [...hl[k]]; });
+    try {
+      localStorage.setItem(DKEY, JSON.stringify({v:1, S, h, f, activeTab}));
+      let b = document.getElementById('draftBadge');
+      if (!b){ b = document.createElement('div'); b.id = 'draftBadge'; b.style.cssText = 'position:fixed;top:6px;right:8px;z-index:50;background:#1F4E79;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;opacity:.9;pointer-events:none'; document.body.appendChild(b); }
+      b.textContent = 'Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+    } catch(e){}
+  }
+  function draftLoad(){
+    if (teacherMode) return null;
+    let d = null; try { d = JSON.parse(localStorage.getItem(DKEY)); } catch(e){}
+    if (!d || d.v !== 1 || !d.S || !DATA.tabs.every((t, ti)=> (d.S.items[ti] || []).length === t.items.length)) return null;
+    Object.assign(S, d.S);
+    Object.keys(d.h || {}).forEach(k=>{ hl[k] = new Set(d.h[k]); });
+    activeTab = d.activeTab || 0;
+    return d;
+  }
+  function draftApply(d){
+    Object.keys(d.f || {}).forEach(id=>{ const e = document.getElementById(id); if (e) e.value = d.f[id]; });
+    DATA.tabs.forEach((t, ti)=>{ t.items.forEach((it, ii)=>{ const s = st(ti, ii); if (it.type === 'mc' && s.sel !== null && !s.done){ const b = document.querySelectorAll('#item-' + ti + '-' + ii + ' .opt')[s.sel]; if (b) b.classList.add('sel'); } }); });
+    restoreItemViews();
+    DATA.tabs.forEach((t, ti)=> updateTabScore(ti));
+  }
+  function draftBoot(){
+    const later = ()=>{ clearTimeout(draftTimer); draftTimer = setTimeout(draftSave, 250); };
+    ['input','change','click'].forEach(ev=> document.addEventListener(ev, later));
+    window.addEventListener('pagehide', draftSave);
+    document.addEventListener('visibilitychange', ()=>{ if (document.hidden) draftSave(); });
+    setInterval(draftSave, 5000);
+  }
+
   /* ---------- BOOT ---------- */
   function boot(){
     const panel = document.getElementById('teacher-packer-panel');
     if (isData(srcOf(audio1))){ teacherMode = false; if (panel) panel.remove(); if (!isData(srcOf(audio2))){ audio2.setAttribute('src', srcOf(audio1)); audio2.load(); } }
     else { teacherMode = true; if (panel) initPacker(); }
     document.getElementById('introToggle').addEventListener('click', ()=>{ const i = document.getElementById('intro'); i.classList.toggle('collapsed'); document.getElementById('introToggle').textContent = i.classList.contains('collapsed') ? 'Xem lại hướng dẫn ▼' : 'Thu gọn ▲'; });
-    freshState(); renderPanels(); renderNav(); updateGate();
+    freshState(); const _d = draftLoad(); renderPanels(); if (_d) draftApply(_d); renderNav(); updateGate(); draftBoot();
     document.addEventListener('visibilitychange', ()=>{ if (document.hidden) stopAll(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
