@@ -781,8 +781,10 @@ const A={run:0,paused:false,tok:0,stream:null,mr:null,phase:''};
 const AUTOBOX=()=>`<div class="box" id="autobox"><h3>Nghe và lặp lại tự động</h3>
  <p class="amsg" id="amsg">Đeo tai nghe. Bấm Bắt đầu, nghe từng cụm rồi nói lại ngay khi thấy "Tới lượt em". Em không cần bấm gì thêm.</p>
  <div class="abar" id="abar"><i id="abari"></i></div>
- <div class="arow"><button class="btn ind" id="astart">${ST(3).auto?'Chạy lại từ đầu':'Bắt đầu'}</button><button class="btn" id="apause" disabled>Tạm dừng</button><button class="btn" id="astop" disabled>Dừng hẳn</button></div>
+ <div class="arow"><button class="btn ind" id="astart">${aLabel()}</button><button class="btn" id="apause" disabled>Tạm dừng</button><button class="btn" id="astop" disabled>Dừng hẳn</button></div>
  <div class="aprog" id="aprog"></div></div>`;
+function aFirst(){let k=0;try{while(k<CH.length&&parent.__hasRec('cu'+k+'a')&&parent.__hasRec('cu'+k+'b'))k++}catch(e){}return k>=CH.length?0:k}
+const aLabel=()=>{const k=aFirst();return k>0&&!ST(3).auto?'Chạy tiếp từ cụm '+(k+1):(ST(3).auto?'Chạy lại từ đầu':'Bắt đầu')};
 const aSay=t=>{const e=$('amsg');if(e)e.textContent=t};
 const aBar=(p,turn)=>{const b=$('abar'),i=$('abari');if(!b)return;b.classList.toggle('turn',!!turn);i.style.width=Math.max(0,Math.min(100,turn?(1-p)*100:p*100))+'%'};
 const aRows=c=>{document.querySelectorAll('.script>li').forEach((li,i)=>li.classList.toggle('on',!!c&&i>=c[2]&&i<=c[3]));if(c){const li=document.querySelector(`.script>li[data-i="${c[2]}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'})}};
@@ -804,15 +806,16 @@ async function aRun(){
  if(!navigator.mediaDevices||!window.MediaRecorder){aSay('Trình duyệt này không ghi âm được. Em mở trang bằng Chrome hoặc Safari mới nhất nhé.');return}
  try{A.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){aSay('Chưa dùng được micro. Em cho phép trang này dùng micro (biểu tượng ổ khóa cạnh địa chỉ trang) rồi bấm Bắt đầu lại.');return}
  const tok=++A.tok;A.run=1;A.paused=false;aUI(true);au.pause();let all=true;
- for(let k=0;k<CH.length&&all;k++){const c=CH[k];aRows(c);
+ const K0=aFirst();if(K0>0)aSay('Chạy tiếp từ cụm '+(K0+1)+' (các cụm trước em đã ghi âm xong).');
+ for(let k=K0;k<CH.length&&all;k++){const c=CH[k];aRows(c);
   for(let t=1;t<=AUTO_TURNS&&all;t++){aProg(k,t);
    if(t===1||AUTO_MODE==='each'){aSay('Nghe cụm '+(k+1)+'…');if(!(await aListen(c,tok))){all=false;break}}
    aSay('Tới lượt em · nói lại cụm '+(k+1)+' (lần '+t+'/'+AUTO_TURNS+')');
    const r=await aTurn(c,tok);if(!r){all=false;break}
    try{parent.__putRec('cu'+k+(t===1?'a':'b'),r.blob,r.dur,'Cụm '+(k+1)+' lần '+t)}catch(e){}}}
  A.stream.getTracks().forEach(x=>x.stop());A.stream=null;A.run=0;aRows(null);aUI(false);aBar(0,0);
- if(all&&A.tok===tok){const st=ST(3);st.auto=1;save();refreshReq();aSay('Xong '+CH.length+' cụm! Em bấm "Qua bước 4" bên dưới.');toast('Đã xong '+CH.length+' cụm');const b=$('astart');if(b)b.textContent='Chạy lại từ đầu'}
- else if(A.tok===tok)aSay('Đã dừng. Bấm Bắt đầu để chạy lại từ cụm 1.')}
+ if(all&&A.tok===tok){const st=ST(3);st.auto=1;save();refreshReq();aSay('Xong '+CH.length+' cụm! Em bấm "Qua bước 4" bên dưới.');toast('Đã xong '+CH.length+' cụm');const b=$('astart');if(b)b.textContent=aLabel()}
+ else{aSay('Đã dừng. Bấm nút để chạy tiếp từ cụm còn thiếu.');const b=$('astart');if(b)b.textContent=aLabel()}}
 function aCancel(){if(!A.run)return;A.tok++;A.paused=false;au.pause();stopAt=null;stopCb=null;if(A.mr&&A.mr.state!=='inactive'){try{A.mr.stop()}catch(e){}}}
 window.__auto={cancel:aCancel};
 function bindAuto(){const s=$('astart');if(!s)return;
