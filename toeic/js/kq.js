@@ -2,7 +2,7 @@
 /* Gửi bản tóm tắt kết quả của học viên lên Firestore (hocvien/{uid}) để thầy xem ở theo-doi.html.
    Bài học vẫn lưu trên máy như cũ; mất mạng hay Firebase lỗi thì bài học không bị ảnh hưởng, lần sau gửi lại. */
 const KQ=(()=>{
- const off=GV||THU||typeof FB_CONFIG==='undefined'||!/^https?:$/.test(location.protocol);
+ const off=FBX.off;
  const WAIT=4000,SLOW=120000;      /* có kết quả mới: gửi sau 4 giây; chỉ thêm phút học: 2 phút một lần */
  let t=null,due=0,sentKey='',sentAll='',at=0,run=false,db=null,uid='',fails=0;
  /* mỗi buổi chiếm mấy ô trong lộ trình 96 buổi (buổi 20 cụm kiểu cũ chiếm 2), cùng cách tính với journey() */
@@ -27,15 +27,13 @@ const KQ=(()=>{
   const bl=Object.keys(S.blind).filter(i=>ITEMS[i]),c=[0,0,0,0];bl.forEach(i=>S.blind[i].tags.forEach((n,k)=>c[k]+=n));
   return{ten:cut(S.name.trim().replace(/\s+/g,' '),60),ch:streak(),buoi:o,dd:{c,s:bl.filter(i=>!S.blind[i].fixed).sort((a,b)=>S.blind[b].n-S.blind[a].n).slice(0,20).map(i=>cut(ITEMS[i].dictation.full,120))}}}
  const keyOf=x=>JSON.stringify(x,(k,v)=>k==='m'?undefined:v);
- const lib=()=>window.FB?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/fb-hv.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('lib'))};document.head.appendChild(s)});
- async function open(){if(uid)return;await lib();
-  if(!db){const app=FB.initializeApp(FB_CONFIG);open.auth=FB.initializeAuth(app,{persistence:[FB.indexedDBLocalPersistence,FB.browserLocalPersistence]});db=FB.getFirestore(app);
-   if(window.FB_EMU){FB.connectAuthEmulator(open.auth,'http://127.0.0.1:9099',{disableWarnings:true});FB.connectFirestoreEmulator(db,'127.0.0.1',8085)}}
-  await open.auth.authStateReady();uid=(open.auth.currentUser||(await FB.signInAnonymously(open.auth)).user).uid}
+ /* đã đăng nhập Google thì dùng đúng tài khoản đó; chưa thì dùng tài khoản ẩn danh của máy này */
+ async function open(){const o=await FBX.open();db=o.db;let u=o.auth.currentUser;if(DB.link){if(!DB.live())throw new Error('chờ đăng nhập lại')}else if(!u)u=(await FB.signInAnonymously(o.auth)).user;
+  if(u.uid!==uid){uid=u.uid;sentAll=''}return u}
  async function send(){
   t=null;due=0;if(run)return ping();if(S.name.trim().length<2)return;
   run=true;let again=0;
-  try{const x=sum(),k=keyOf(x),a=JSON.stringify(x);if(a!==sentAll){await open();await FB.setDoc(FB.doc(db,'hocvien',uid),Object.assign({cap:FB.serverTimestamp()},x),{merge:true});sentKey=k;sentAll=a;at=Date.now()}fails=0}
+  try{const x=sum(),k=keyOf(x),a=JSON.stringify(x);const id=DB.link?DB.link.uid:'';if(a!==sentAll||id&&id!==uid){const u=await open();await FB.setDoc(FB.doc(db,'hocvien',uid),Object.assign({cap:FB.serverTimestamp()},x,DB.link?{gg:true}:{}),{merge:true});sentKey=k;sentAll=a;at=Date.now()}fails=0}
   catch(e){console.warn('Chưa gửi được kết quả lên bảng theo dõi:',e&&e.code||e);again=Math.min(600000,15000*Math.pow(2,fails++))}
   run=false;if(again)plan(again)}
  function plan(ms){const w=Date.now()+ms;if(t&&due<=w)return;clearTimeout(t);due=w;t=setTimeout(send,ms)}

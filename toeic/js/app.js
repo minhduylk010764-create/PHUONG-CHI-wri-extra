@@ -37,7 +37,7 @@ function freeze(){if(frozen)return;frozen=true;stop();recStop();clearTimeout(Q.t
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==lastRaw)freeze()});
 addEventListener('pageshow',e=>{if(e.persisted)try{if(localStorage.getItem(KEY)!==lastRaw)freeze()}catch(x){}});
 function save(){if(frozen)return;try{if(localStorage.getItem(KEY)!==lastRaw)return freeze();const t=JSON.stringify(S);localStorage.setItem(KEY,t);lastRaw=t;const d=new Date();
-  if(!canSave){canSave=true;const a=$('#alarm');if(a)a.remove()}if(window.pingKQ)pingKQ();sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+  if(!canSave){canSave=true;const a=$('#alarm');if(a)a.remove()}if(window.pingKQ)pingKQ();if(window.pingDB)pingDB();sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
  catch(e){saveBad()}}
 const DS=id=>S.days[id]||(S.days[id]={start:0,active:0,ok:{},b:{}});
 
@@ -141,7 +141,7 @@ function pageHome(){
  $('#main').innerHTML=`<section class="hero"><div><h1>${old&&nm?`Chào ${esc(nm)}, học tiếp nhé`:'Học từ vựng TOEIC bằng tai'}</h1>
  ${old?'':'<p>Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ. Mỗi buổi 10 cụm mới, khoảng 50 đến 60 phút kể cả phần làm sách.</p>'}
  <div class="next">${n?`<span>Tuần ${n.week}, ${n.type==='review'?'Thứ 7':'Ngày '+n.day}</span><b>${esc(n.title)}</b>${prg(n)?`<span>Đã xong ${Object.keys(nst.ok||{}).length}/${STEPS[n.type].length} phần</span>`:''}`:'<b>Em đã học xong phần đang mở.</b><span>Mỗi ngày em vẫn vào đây ôn các cụm đến hạn.</span>'}</div>
- <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>${GV?'':'<p class="mute">Kết quả học của em được gửi về cho thầy theo tên này. Em ghi đúng họ tên và giữ nguyên một tên.</p>'}
+ <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>${GV?'':'<p class="mute">Kết quả học của em được gửi về cho thầy theo tên này. Em ghi đúng họ tên và giữ nguyên một tên.</p><div id="tk"></div>'}
  <div class="row">${n?`<button class="btn go" id="go">${prg(n)?'Học tiếp':'Bắt đầu học'}</button>`:dq?'<button class="btn go" id="rv">Ôn ngay</button>':''}</div>
  <p class="mute">${dq?`Hôm nay có ${dq} cụm đến hạn ôn.`:'Hôm nay chưa có cụm nào đến hạn ôn.'}</p></div>
  <div class="ph"><img src="${F(old&&n?pic(n):demo.image)}" alt="${old&&n?'Ảnh trong buổi học tiếp theo':'Người đàn ông tựa lưng vào tường gạch'}">${old&&n?'':`<div class="say"><button class="pl" id="dm0" aria-label="Nghe thử câu này"></button><div class="smap" lang="en">${smap(demo.sound_map)}</div></div>`}</div></section>
@@ -153,7 +153,7 @@ function pageHome(){
   return u?`<a class="${c}" href="#${d.id}">${x}</a>`:`<div class="${c}">${x}</div>`}).join('')}</div>
  <details class="all"><summary>Xem cả 16 tuần dạng bảng</summary><div class="tw"><table><thead><tr><th>Tuần</th><th>Phần thi</th><th>Trọng tâm</th><th>Mục tiêu</th><th>Sách Hackers Start</th></tr></thead><tbody>${ROADMAP.map(r=>`<tr class="${r.w===cw?'cur':''}"><td>${r.w}</td><td>${r.part}</td><td>${r.t}${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</td><td>${r.goal}</td><td>${r.book}</td></tr>`).join('')}</tbody></table></div></details>
  <details class="card need" ${old?'':'open'}><summary>Trước khi học</summary><p>Đeo tai nghe có micro. Cuối mỗi bài em ghi âm giọng mình, nên khi trình duyệt hỏi quyền dùng micro, em bấm <b>Cho phép</b>. <b>Tắt Unikey</b> hoặc chuyển sang bàn phím tiếng Anh để không bị nhảy dấu khi chép chính tả.</p>
- <p>Tốc độ luôn là 1.0x như đề thi. Bài tự lưu trên đúng máy và trình duyệt này, nên hãy học cố định một máy. Nếu phải đổi máy, em dùng nút sao lưu bên dưới. File sao lưu không chứa bài ghi âm.</p>
+ <p>Tốc độ luôn là 1.0x như đề thi. Bài tự lưu trên máy này. Muốn học trên nhiều máy, em đăng nhập bằng Google ở đầu trang này. Bài ghi âm chưa nộp chỉ nằm trên máy đã ghi, nên em ghi âm và nộp bài trên cùng một máy.</p>
  <div class="row"><button class="btn sec" id="ex">Tải file sao lưu</button><button class="btn sec" id="im">Khôi phục từ file</button><button class="btn sec" id="rs">Xóa hết, học lại từ đầu</button><input type="file" id="imf" accept=".json" hidden></div></details>`;
  const wk=w=>{const r=ROADMAP.find(x=>x.w===w);$('#mapd').innerHTML=`<strong>Tuần ${r.w}</strong><div><small>${r.part}</small><b>${r.t}</b>${TOEIC.weeks[r.w]?'':' <span class="mute">(sắp mở)</span>'}</div><div><small>Mục tiêu</small>${r.goal}</div><div><small>Sách Hackers Start</small>${r.book}</div>`;$$('.map button').forEach(b=>b.classList.toggle('on',+b.dataset.r===w))};
  wk(cw);$$('.map button').forEach(b=>b.onclick=()=>wk(+b.dataset.r));
@@ -167,8 +167,9 @@ function pageHome(){
  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='toeic-sao-luu-'+ymd()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
  $('#im').onclick=()=>$('#imf').click();
  $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.v!==1||!o.srs||!o.days)throw 0;if(!confirm('Thay toàn bộ tiến độ trên máy này bằng file sao lưu?'))return;S=Object.assign({v:1,name:'',srs:{},blind:{},days:{},hl:{}},o);save();location.reload()}).catch(()=>note('File này không phải file sao lưu của trang.'))};
- $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ trên máy này? Việc này không hoàn tác được.')){try{localStorage.removeItem(KEY);lastRaw=null;frozen=true}catch(e){}rclear().then(()=>{location.hash='#lich-hoc';location.reload()})}};
+ $('#rs').onclick=async()=>{const dn=typeof DB!=='undefined'&&DB.link;if(confirm(dn?'Xóa toàn bộ tiến độ trên máy này và trong tài khoản Google của em? Việc này không hoàn tác được.':'Xóa toàn bộ tiến độ trên máy này? Việc này không hoàn tác được.')){if(dn)try{await DB.wipe()}catch(e){return note('Chưa xóa được trong tài khoản. Em kiểm tra mạng, đăng nhập lại nếu cần, rồi thử lại.')}try{localStorage.removeItem(KEY);lastRaw=null;frozen=true}catch(e){}rclear().then(()=>{location.hash='#lich-hoc';location.reload()})}};
  if(window.GVPREVIEW)['ex','im','rs'].forEach(i=>$('#'+i).hidden=true);
+ if(typeof DB!=='undefined')DB.ui();
  setView('home');
 }
 function pageReview(){ /* ôn tự do khi đã hết bài mới */
@@ -458,7 +459,7 @@ function bSubmit(el,d,st,fin,checked){
  const cel=st.done?`<div class="card res fin">${ring(steps(d,st),STEPS[d.type].length-1)}<div><h2>Em đã học xong buổi này</h2><dl>${q?`<div><dt>phản xạ đúng lần đầu</dt><dd>${hit}/${q.list.length}</dd></div>`:''}${dc.length?`<div><dt>chép chính tả</dt><dd>${dc.filter(x=>x.ok).length}/${dc.length}</dd></div>`:''}${m&&m.i?`<div><dt>câu Part 1</dt><dd>${P1(d).filter((x,i)=>m.a[i]===x.answer).length}/${P1(d).length}</dd></div>`:''}<div><dt>học liên tiếp</dt><dd>${streak()} ngày</dd></div><div><dt>lộ trình 16 tuần</dt><dd>${pct(journey().done,journey().n)}</dd></div></dl></div></div>`:'';
  el.innerHTML=cel+`<div class="card"><h2>Nộp bài</h2><p>Học viên: <b>${esc(S.name)||'chưa nhập tên'}</b>. Thời gian học thật: ${Math.max(1,Math.round(st.active/60000))} phút.</p>
  <h3>Bài ghi âm</h3><ul class="rc">${RB.map(i=>{const n=recItems(d,st,i).length,m=recMiss(d,st,i).length;return`<li class="${m?'m':''}"><span><b>${i+1}. ${STEPS[d.type][i][0]}</b>: ${m?`còn thiếu ${m}/${n}`:`đủ ${n}/${n}`}</span><button class="btn ${m?'':'sec'}" data-g="${i}">${m?'Ghi âm ngay':'Nghe hoặc ghi lại'}</button></li>`}).join('')}</ul>
- <p>${lack.length?`<b>Còn ${lack.length} bài chưa ghi âm đủ nên chưa nộp được.</b>`:'Khi nộp, trang gộp tất cả bài ghi âm thành một file và gắn vào PDF.'}</p>
+ <p>${lack.length?`${st.link?'<b>Buổi này em đã nộp rồi.</b> Bài ghi âm nằm trên máy đã nộp, em chỉ cần ghi lại nếu muốn nộp bản mới.':`<b>Còn ${lack.length} bài chưa ghi âm đủ nên chưa nộp được.</b>`}`:'Khi nộp, trang gộp tất cả bài ghi âm thành một file và gắn vào PDF.'}</p>
  <p class="tip">Bấm Nộp bài, copy link rồi dán vào ô nộp bài trên sheet bài tập, đúng dòng bài tập của em.</p>
  <div class="row"><button class="btn" id="send" ${lack.length&&!GV?'disabled':''}>${st.link?'Nộp lại':'Nộp bài'}</button><button class="btn sec" id="dl">Tải PDF về máy</button>${lack.length?'':'<button class="btn sec" id="dm">Tải file ghi âm về máy</button>'}</div><div id="msg" aria-live="polite"></div><div id="lk"></div></div>
  ${nxt&&(st.done||GV)?`<div class="card"><h3>Buổi tiếp theo: ${esc(nxt.title)}</h3><p>Nên để sang ngày mai. Trí nhớ cần một đêm để giữ lại các cụm vừa học.</p><a href="#${nxt.id}">Xem buổi tiếp theo</a></div>`:''}`;

@@ -7,9 +7,13 @@ service cloud.firestore {
         && request.auth.token.email == 'EMAIL_THAY'
         && request.auth.token.email_verified == true;
     }
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
     function hopLe() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['ten', 'cap', 'ch', 'buoi', 'dd'])
+      return d.keys().hasOnly(['ten', 'cap', 'ch', 'buoi', 'dd', 'gg'])
+        && (!('gg' in d) || d.gg == true && google())
         && d.keys().hasAll(['ten', 'cap', 'buoi'])
         && d.ten is string && d.ten.size() >= 2 && d.ten.size() <= 60
         && d.cap == request.time
@@ -19,6 +23,22 @@ service cloud.firestore {
     match /hocvien/{uid} {
       allow read, delete: if laThay();
       allow create, update: if request.auth != null && request.auth.uid == uid && hopLe();
+    }
+    // Tiến độ để học tiếp trên máy khác: chỉ chính học viên đó, đã đăng nhập Google, đọc và ghi được.
+    match /tiendo/{uid} {
+      allow read: if google() && request.auth.uid == uid;
+      allow create, update: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j', 'd', 'n', 'e', 'cap'])
+        && request.resource.data.j is string && request.resource.data.j.size() <= 700000
+        && request.resource.data.d is map && request.resource.data.d.size() <= 120
+        && request.resource.data.cap == request.time;
+      match /buoi/{id} {
+        allow read, delete: if google() && request.auth.uid == uid;
+        allow create, update: if google() && request.auth.uid == uid
+          && id.matches('w[0-9]+d[0-9]+[ab]?')
+          && request.resource.data.keys().hasOnly(['j', 'r'])
+          && request.resource.data.j is string && request.resource.data.j.size() <= 300000;
+      }
     }
   }
 }

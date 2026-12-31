@@ -13,12 +13,14 @@ function ago(t){if(!t)return'chưa rõ';const n=Math.round((day0(Date.now())-day
 const p2=n=>String(n).padStart(2,'0'),date=t=>{if(!t)return'';const d=new Date(t);return`${p2(d.getDate())}/${p2(d.getMonth()+1)} lúc ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const key=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 
-/* cùng họ tên trên nhiều máy được gộp một dòng; mỗi buổi lấy bản làm xa hơn */
+/* chưa đăng nhập: cùng họ tên trên nhiều máy được gộp một dòng; đã đăng nhập Gmail: mỗi tài khoản một dòng; mỗi buổi lấy bản làm xa hơn */
 function people(){
  const m=new Map(),rank=b=>[b.pdf?1:0,b.x?1:0,num(b.p),num(b.bd)];
- docs.forEach(x=>{const k=key(x.ten),o=m.get(k)||{k,ten:x.ten,cap:0,ch:0,ids:[],buoi:{},c:[0,0,0,0],dd:new Set()};m.set(k,o);o.ids.push(x.id);
+ const gg={};docs.forEach(x=>{if(x.gg)(gg[key(x.ten)]=gg[key(x.ten)]||[]).push(x.id)});
+ docs.slice().sort((a,b)=>(b.gg?1:0)-(a.gg?1:0)).forEach(x=>{const n=key(x.ten),k=x.gg?'g:'+x.id:(gg[n]||[]).length===1?'g:'+gg[n][0]:n,o=m.get(k)||{k,ten:x.ten,cap:0,ch:0,ids:[],gg:!!x.gg,buoi:{},c:[0,0,0,0],dd:new Set()};m.set(k,o);o.ids.push(x.id);
   if(x.cap>=o.cap){o.cap=x.cap;o.ten=x.ten}o.ch=Math.max(o.ch,num(x.ch));
   Object.entries(x.buoi||{}).forEach(([id,b])=>{if(!b||typeof b!=='object')return;const a=o.buoi[id];if(!a||(()=>{const p=rank(b),q=rank(a);for(let i=0;i<4;i++)if(p[i]!==q[i])return p[i]>q[i];return false})())o.buoi[id]=b});
+  if(o.gg&&!x.gg)return; /* bài trên máy đã nằm trong tài khoản Google, không cộng hai lần */
   arr((x.dd||{}).c).forEach((n,i)=>{if(i<4)o.c[i]+=num(n)});arr((x.dd||{}).s).forEach(s=>o.dd.add(s))});
  return[...m.values()].map(o=>{o.b=Object.entries(o.buoi).map(([id,b])=>Object.assign({id},b)).sort((a,b)=>num(a.w)-num(b.w)||num(a.d)-num(b.d));return o})}
 const pick=o=>f.w?o.b.filter(b=>String(b.w)===f.w):o.b;
@@ -43,7 +45,7 @@ function home(){
  <div id="ds"></div>`;
  const list=()=>{const last=s=>s.trim().split(/\s+/).pop(),by={cap:(a,b)=>b.o.cap-a.o.cap,vang:(a,b)=>a.o.cap-b.o.cap,ten:(a,b)=>last(a.o.ten).localeCompare(last(b.o.ten),'vi'),pt:(a,b)=>b.pt-a.pt,ct:(a,b)=>(a.ct==null?999:a.ct)-(b.ct==null?999:b.ct)}[f.s];
   const plain=s=>key(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'),L=nd.filter(x=>plain(x.o.ten).includes(plain(f.q))).sort(by);
-  $('#ds').innerHTML=L.length?`<table><thead><tr><th>Học viên</th><th>Lộ trình 16 tuần</th><th>Vào web gần nhất</th><th>Buổi xong</th><th>Bài nộp mới nhất</th><th>Chưa nộp</th><th>Chính tả</th><th>Part 1</th><th>Phản xạ</th></tr></thead><tbody>${L.map(x=>`<tr><td><button class="nm" data-k="${esc(x.o.k)}">${esc(x.o.ten)}</button>${x.o.ids.length>1?`<br><span class="mute">học trên ${x.o.ids.length} máy</span>`:''}</td><td class="num" data-l="Lộ trình"><span class="bar2"><i style="width:${100*x.pt/TONG}%"></i></span>${Math.round(100*x.pt/TONG)}%</td><td data-l="Vào web gần nhất"><span class="${late(x.o)?'late':''}">${ago(x.o.cap)}</span></td><td class="num" data-l="Buổi xong">${x.xong}</td><td data-l="Bài nộp mới nhất">${(b=>b?aPdf(b,'Mở PDF')+`<br><span class="mute">${buoiTen(b)}</span>`:'<span class="mute">chưa có</span>')(moiNop(x.o))}</td><td class="num" data-l="Chưa nộp">${x.no||0}</td><td class="num" data-l="Chính tả">${pc(x.ct)}</td><td class="num" data-l="Part 1">${pc(x.p1)}</td><td class="num" data-l="Phản xạ">${pc(x.cx)}</td></tr>`).join('')}</tbody></table>`
+  $('#ds').innerHTML=L.length?`<table><thead><tr><th>Học viên</th><th>Lộ trình 16 tuần</th><th>Vào web gần nhất</th><th>Buổi xong</th><th>Bài nộp mới nhất</th><th>Chưa nộp</th><th>Chính tả</th><th>Part 1</th><th>Phản xạ</th></tr></thead><tbody>${L.map(x=>`<tr><td><button class="nm" data-k="${esc(x.o.k)}">${esc(x.o.ten)}</button>${x.o.gg?'<br><span class="mute">đăng nhập Gmail</span>':x.o.ids.length>1?`<br><span class="mute">học trên ${x.o.ids.length} máy</span>`:''}</td><td class="num" data-l="Lộ trình"><span class="bar2"><i style="width:${100*x.pt/TONG}%"></i></span>${Math.round(100*x.pt/TONG)}%</td><td data-l="Vào web gần nhất"><span class="${late(x.o)?'late':''}">${ago(x.o.cap)}</span></td><td class="num" data-l="Buổi xong">${x.xong}</td><td data-l="Bài nộp mới nhất">${(b=>b?aPdf(b,'Mở PDF')+`<br><span class="mute">${buoiTen(b)}</span>`:'<span class="mute">chưa có</span>')(moiNop(x.o))}</td><td class="num" data-l="Chưa nộp">${x.no||0}</td><td class="num" data-l="Chính tả">${pc(x.ct)}</td><td class="num" data-l="Part 1">${pc(x.p1)}</td><td class="num" data-l="Phản xạ">${pc(x.cx)}</td></tr>`).join('')}</tbody></table>`
    :`<div class="card"><p>${P.length?'Không có học viên nào khớp tên này.':'Chưa có kết quả nào. Khi học viên mở lại web và làm bài, tên các em sẽ hiện ở đây.'}</p></div>`;
   $$('.nm').forEach(b=>b.onclick=()=>{open_=b.dataset.k;opened.clear();history.pushState(null,'','#hv');draw();scrollTo(0,0)})};
  list();$('#q').oninput=e=>{f.q=e.target.value;list()};$('#w').onchange=e=>{f.w=e.target.value;home()};$('#s').onchange=e=>{f.s=e.target.value;list()}}
@@ -51,7 +53,7 @@ function home(){
 const li=a=>`<ul>${a.join('')}</ul>`;
 function detail(o){
  const s=stat(o),c=o.c,mx=Math.max(1,...c),v=x=>{const p=pair(x);return p?`<span class="v ${p[0]/p[1]<.6?'lo':''}">${p[0]}/${p[1]}</span>`:'<span class="mute">chưa làm</span>'};
- $('#main').innerHTML=`<button class="back" id="bk">Về danh sách học viên</button><h1>${esc(o.ten)}</h1><p class="mute">Vào web gần nhất: ${ago(o.cap)}. ${o.ids.length>1?`Em này học trên ${o.ids.length} máy hoặc trình duyệt, kết quả đã gộp theo họ tên.`:''}</p>
+ $('#main').innerHTML=`<button class="back" id="bk">Về danh sách học viên</button><h1>${esc(o.ten)}</h1><p class="mute">Vào web gần nhất: ${ago(o.cap)}. ${o.gg?'Em này đã đăng nhập Gmail, học trên nhiều máy vẫn chung một kết quả.':o.ids.length>1?`Em này học trên ${o.ids.length} máy hoặc trình duyệt, kết quả đã gộp theo họ tên.`:''}</p>
  <section class="sum"><div><strong>${Math.round(100*s.pt/TONG)}%</strong><small>lộ trình, ${s.pt}/${TONG} buổi</small></div><div><strong>${o.ch}</strong><small>ngày học liên tiếp ở lần học gần nhất</small></div><div><strong>${o.b.reduce((a,b)=>a+num(b.m),0)}</strong><small>phút học thật</small></div><div><strong>${o.b.filter(b=>b.x&&!b.pdf).length}</strong><small>buổi xong nhưng chưa nộp</small></div></section>
  <h2 style="margin:26px 0 8px">Từng buổi học</h2>${o.b.length?o.b.slice().reverse().map(b=>{
   const pdf=link(b.pdf),au=link(b.au),ct=arr(b.cts),p1=arr(b.p1s),cx=arr(b.cxs),on=arr(b.ons),h=[];
