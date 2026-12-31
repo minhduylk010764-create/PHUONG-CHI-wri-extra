@@ -1,10 +1,10 @@
 /* Lộ trình 16 tuần, khớp với mục lục Hackers TOEIC Start Listening */
 window.ROADMAP=[
-{w:1,part:"Part 1",t:"Tả người và đồ vật ở văn phòng, đường phố",goal:"Nghe rõ đuôi -ing và từ bị lướt",book:"Day 1 (tr. 32 đến 41); nửa đầu Day 2 Course 1 (tr. 42)"},
-{w:2,part:"Part 1",t:"Cửa hàng, công trường, đời sống",goal:"Đúng 4/6 câu mini-test",book:"Day 2 (tr. 42 đến 53); Day 3 (từ tr. 54)"},
-{w:3,part:"Part 1",t:"Hành động hay trạng thái, being + V3",goal:"Phân biệt wearing và putting on",book:"Day 3 (đến tr. 67); Day 4 Course 1 (tr. 68)"},
-{w:4,part:"Part 1",t:"Trạng thái, vị trí, cảnh vật",goal:"Đúng 4 đến 5/6 câu mini-test",book:"Day 4 Course 2 (tr. 74); Part Test (tr. 82)"},
-{w:5,part:"Part 2",t:"Câu hỏi Who, What, Which, Where, When",goal:"Bắt được từ để hỏi trong 1 giây đầu",book:"Day 5, 6 (từ tr. 90)"},
+{w:1,part:"Part 1",t:"Tả người và đồ vật ở văn phòng, đường phố",goal:"Nghe rõ đuôi -ing và từ bị lướt",book:"Day 1 (tr. 32 đến 39); Day 2 Course 1 (tr. 42 đến 44)"},
+{w:2,part:"Part 1",t:"Cửa hàng, công trường, đời sống",goal:"Đúng 4/6 câu mini-test",book:"Day 2 Course 2 (tr. 45 đến 53); Day 3 Course 1 (tr. 54 đến 59)"},
+{w:3,part:"Part 1",t:"Hành động hay trạng thái, being + V3",goal:"Phân biệt wearing và putting on",book:"Day 3 Course 2 (tr. 60 đến 67); Day 4 Course 1 (tr. 68 đến 73)"},
+{w:4,part:"Part 1",t:"Trạng thái, vị trí, cảnh vật",goal:"Đúng 4 đến 5/6 câu mini-test",book:"Day 4 Course 2 (tr. 74 đến 81); Part Test (từ tr. 82)"},
+{w:5,part:"Part 2",t:"Câu hỏi Who, What, Which, Where, When",goal:"Bắt được từ để hỏi trong 1 giây đầu",book:"Bài test Day 1 (tr. 40); Day 5, 6 (từ tr. 90)"},
 {w:6,part:"Part 2",t:"Câu hỏi How, Why, Yes/No và câu hỏi gián tiếp",goal:"Nghe ra ý hỏi, không chọn theo từ giống âm",book:"Day 7, 8 (từ tr. 110)"},
 {w:7,part:"Part 2",t:"Câu hỏi đuôi, lựa chọn, đề nghị và câu trần thuật",goal:"Nhận ra đáp án trả lời gián tiếp",book:"Day 9, 10 (từ tr. 130)"},
 {w:8,part:"Part 2",t:"Ôn cả Part 2 và sửa câu sai",goal:"Đúng 17 đến 20/25 câu Part 2",book:"Part Test (tr. 150)"},
