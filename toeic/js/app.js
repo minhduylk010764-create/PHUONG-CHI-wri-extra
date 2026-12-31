@@ -37,7 +37,7 @@ function freeze(){if(frozen)return;frozen=true;stop();recStop();clearTimeout(Q.t
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==lastRaw)freeze()});
 addEventListener('pageshow',e=>{if(e.persisted)try{if(localStorage.getItem(KEY)!==lastRaw)freeze()}catch(x){}});
 function save(){if(frozen)return;try{if(localStorage.getItem(KEY)!==lastRaw)return freeze();const t=JSON.stringify(S);localStorage.setItem(KEY,t);lastRaw=t;const d=new Date();
-  if(!canSave){canSave=true;const a=$('#alarm');if(a)a.remove()}sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+  if(!canSave){canSave=true;const a=$('#alarm');if(a)a.remove()}if(window.pingKQ)pingKQ();sv('Đã tự động lưu lúc '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
  catch(e){saveBad()}}
 const DS=id=>S.days[id]||(S.days[id]={start:0,active:0,ok:{},b:{}});
 
@@ -100,7 +100,7 @@ function blindAdd(id,tag,how){const b=S.blind[id]||(S.blind[id]={tags:[0,0,0,0],
 let view='';
 function setView(v){view=v;requestAnimationFrame(applyHL)}
 function unlocked(i){if(GV||i===0||Object.keys((S.days[DAYS[i].id]||{}).ok||{}).length)return true;const p=S.days[DAYS[i-1].id];return !!(p&&p.done)}
-function topbar(){$('#top').innerHTML=`<div class="bar"><a class="brand" href="#lich-hoc"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tai trước, chữ sau</a>${GV?'<span class="gv">Bản xem thử của giáo viên</span>':''}<a href="#lich-hoc">Lịch học</a><a href="#diem-diec">Điểm điếc</a>${streak()?`<span class="stk">${streak()} ngày liên tiếp</span>`:''}<span id="saved">${savedMsg}</span></div>`}
+function topbar(){$('#top').innerHTML=`<div class="bar"><a class="brand" href="#lich-hoc"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tai trước, chữ sau</a>${GV?'<span class="gv">Bản xem thử của giáo viên</span><a href="theo-doi.html">Kết quả học viên</a>':''}<a href="#lich-hoc">Lịch học</a><a href="#diem-diec">Điểm điếc</a>${streak()?`<span class="stk">${streak()} ngày liên tiếp</span>`:''}<span id="saved">${savedMsg}</span></div>`}
 function route(){
  $('#main').classList.remove('focus');document.body.classList.remove('home');stop();recStop();KEYS={};clearTimeout(Q.t);cancelAnimationFrame(Q.raf);topbar();const h=location.hash.slice(1);curDay=null;window.scrollTo(0,0);
  const m=h.match(/^(w\d+d\d+[ab]?)-?(\d*)$/),a=m?m[1]:h,b=m?m[2]:'';
@@ -141,7 +141,7 @@ function pageHome(){
  $('#main').innerHTML=`<section class="hero"><div><h1>${old&&nm?`Chào ${esc(nm)}, học tiếp nhé`:'Học từ vựng TOEIC bằng tai'}</h1>
  ${old?'':'<p>Em nghe trước, đoán nghĩa qua ảnh, rồi mới được xem chữ. Mỗi buổi 10 cụm mới, khoảng 50 đến 60 phút kể cả phần làm sách.</p>'}
  <div class="next">${n?`<span>Tuần ${n.week}, ${n.type==='review'?'Thứ 7':'Ngày '+n.day}</span><b>${esc(n.title)}</b>${prg(n)?`<span>Đã xong ${Object.keys(nst.ok||{}).length}/${STEPS[n.type].length} phần</span>`:''}`:'<b>Em đã học xong phần đang mở.</b><span>Mỗi ngày em vẫn vào đây ôn các cụm đến hạn.</span>'}</div>
- <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>
+ <label for="nm"><b>Họ và tên của em</b></label><p><input id="nm" class="txt" autocomplete="name" value="${esc(S.name)}" placeholder="Ví dụ: Nguyễn Minh Anh"></p>${GV?'':'<p class="mute">Kết quả học của em được gửi về cho thầy theo tên này. Em ghi đúng họ tên và giữ nguyên một tên.</p>'}
  <div class="row">${n?`<button class="btn go" id="go">${prg(n)?'Học tiếp':'Bắt đầu học'}</button>`:dq?'<button class="btn go" id="rv">Ôn ngay</button>':''}</div>
  <p class="mute">${dq?`Hôm nay có ${dq} cụm đến hạn ôn.`:'Hôm nay chưa có cụm nào đến hạn ôn.'}</p></div>
  <div class="ph"><img src="${F(old&&n?pic(n):demo.image)}" alt="${old&&n?'Ảnh trong buổi học tiếp theo':'Người đàn ông tựa lưng vào tường gạch'}">${old&&n?'':`<div class="say"><button class="pl" id="dm0" aria-label="Nghe thử câu này"></button><div class="smap" lang="en">${smap(demo.sound_map)}</div></div>`}</div></section>
