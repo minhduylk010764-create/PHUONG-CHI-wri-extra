@@ -472,7 +472,7 @@ function bSubmit(el,d,st,fin,checked){
   busy=true;$('#send').disabled=true;say('warn','Đang gộp các bài ghi âm…');
   recUpload(d,st,t=>say('warn',t)).then(()=>{say('warn','Đang tạo PDF…');return mk()})
   .then(([w,s])=>w.outputPdf('datauristring').then(pdf=>{say('warn','Đang gửi PDF lên Drive của thầy…');const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);if(NOP_URL)return nop({kind:'pdf',data:pdf,student:S.name.trim(),lesson:lesson(d).replace(' – Từ vựng Listening',''),summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')},120000);return sendForm(sid,JSON.stringify({sid,student:S.name.trim(),lesson:lesson(d),pdf,summary:s+(st.au?', Ghi am '+mmss(st.au.sec):'')}))}))
-  .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error||'lỗi máy chủ');st.link=r.url;save();if($('#msg')){$('#msg').innerHTML='<div class="fb ok">Đã nộp.</div>';show()}})
+  .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error||'lỗi máy chủ');st.link=r.url;st.linkAt=Date.now();save();if($('#msg')){$('#msg').innerHTML='<div class="fb ok">Đã nộp.</div>';show()}})
   .catch(e=>{if(e.miss)again();say('bad',e.miss?'Chưa nộp được: '+e.message+'.':'Chưa nộp được ('+e.message+'). Em kiểm tra mạng rồi bấm lại, bài ghi âm vẫn còn trong máy. Nếu vẫn lỗi, em tải PDF và file ghi âm về máy rồi gửi thầy.')}).then(()=>{busy=false;if($('#send'))$('#send').disabled=RB.some(i=>recMiss(d,st,i).length)})};
  if(window.GVPREVIEW){$('#dl').hidden=true;if($('#dm'))$('#dm').hidden=true}
  setView(d.id+'/nop');

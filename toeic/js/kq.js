@@ -23,7 +23,7 @@ const KQ=(()=>{
     p1:m?[T.filter((q,i)=>m.a[i]===q.answer).length,T.length]:null,
     p1s:m?T.map((q,i)=>m.a[i]===q.answer?null:{c:cut(q.options[q.answer],120),e:m.a[i]==null?'bỏ trống':cut(q.options[m.a[i]],120),b:cut(q.trap,120)}).filter(Boolean):[],
     sa:bk?[+bk.ok||0,+bk.n||0]:null,sas:bk?cut(bk.w,500):'',
-    pdf:st.link||null,au:st.au&&st.au.url||null}});
+    pdf:st.link||null,pn:st.linkAt||null,au:st.au&&st.au.url||null}});
   const bl=Object.keys(S.blind).filter(i=>ITEMS[i]),c=[0,0,0,0];bl.forEach(i=>S.blind[i].tags.forEach((n,k)=>c[k]+=n));
   return{ten:cut(S.name.trim().replace(/\s+/g,' '),60),ch:streak(),buoi:o,dd:{c,s:bl.filter(i=>!S.blind[i].fixed).sort((a,b)=>S.blind[b].n-S.blind[a].n).slice(0,20).map(i=>cut(ITEMS[i].dictation.full,120))}}}
  const keyOf=x=>JSON.stringify(x,(k,v)=>k==='m'?undefined:v);
