@@ -9,6 +9,61 @@ function warn(){if(shown)return;shown=true;ready(function(){var t=document.getEl
 try{localStorage.setItem('fx-t','1');localStorage.removeItem('fx-t')}catch(e){warn()}
 try{var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return o.call(this,k,v)}catch(e){var ls=false;try{ls=this===window.localStorage}catch(x){}if(ls)warn();throw e}}}catch(e){}
 ready(function(){if(shown)return;try{if(sessionStorage.getItem('fx-tip'))return}catch(e){}box('fx-tip','#1F4E79','Để không mất bài: luôn mở đúng link thầy gửi, cùng một máy, cùng một trình duyệt.','Đã hiểu')})})();</script>
+<script id="giu-note">(function(K){var w;try{w=sessionStorage.getItem(K+"-moi")}catch(e){}if(!w)return;document.addEventListener("DOMContentLoaded",function(){if(document.getElementById("toast"))return;setTimeout(function(){var d=document.createElement("div");d.textContent=w==="k"?"Đã khôi phục bài làm gần nhất của em.":"Bài này đang mở ở 2 cửa sổ. Đây là bản mới nhất.";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483646;background:#1F4E79;color:#fff;font:600 14px/1.45 sans-serif;padding:9px 14px;border-radius:10px;max-width:92vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},5000)},400)})})("bt-draft:"+location.pathname);</script>
+<script id="giu-js">/* GIỮ BÀI – đoạn mã dùng chung cho mọi trang HTML bài tập (26/12/2026). Gắn bằng gan_giu.py, không sửa trong file bài.
+   1. Mở cùng một bài ở hai cửa sổ: chỉ cửa sổ đang dùng được ghi; quay lại cửa sổ cũ thì trang tự mở bản mới nhất, không đè bài.
+   2. Máy hoặc trình duyệt tắt đột ngột: mỗi lần lưu có thêm bản dự phòng trong IndexedDB (ghi thẳng xuống đĩa); lần mở sau, nếu bản dự phòng mới hơn thì tự khôi phục.
+   Số lượt lưu nằm ở localStorage "<key>-own" = "<cửa sổ>|<số>"; bản dự phòng ở IndexedDB "<key>-bk". Key bài làm giữ nguyên nên bài đang làm dở không mất. */
+window.GIU=(function(K,SH){
+"use strict";
+let ls;try{ls=window.localStorage;ls.getItem(K)}catch(e){return null}
+const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),OWN=K+"-own",keys=SH?[K,SH]:[K],
+ proto=Object.getPrototypeOf(ls),set0=proto.setItem,rm0=proto.removeItem,recs=new Set();
+let seen=0,gone=false,wait=0,bt=0,bt0=0,looked=false;
+const rd=()=>{const a=(ls.getItem(OWN)||"").split("|");return{id:a[0]||"",n:+a[1]||0}};
+const wr=(who,n)=>{try{set0.call(ls,OWN,who+"|"+n);return true}catch(e){return false}};
+const own=()=>{if(wr(id,seen)&&!looked){looked=true;look()}};
+function flag(k,v){try{if(v===undefined){const x=sessionStorage.getItem(K+k);sessionStorage.removeItem(K+k);return x}sessionStorage.setItem(K+k,v)}catch(e){}return null}
+function again(why){gone=true;flag("-moi",why);location.reload()}
+
+/* ---- một cửa sổ được ghi ---- */
+const busy=()=>{let b=false;recs.forEach(r=>{if(r.state==="inactive")recs.delete(r);else b=true});return b};
+function check(){if(gone||document.hidden)return;const o=rd();
+ if(o.n!==seen){if(busy()){if(!wait)wait=setInterval(()=>{if(busy())return;clearInterval(wait);wait=0;setTimeout(check,900)},400);return}again("2");return}
+ if(o.id!==id)own()}
+/* ghi hoặc xóa bài: cửa sổ không giữ quyền thì bỏ qua */
+function guard(k,v,run){if(gone)return;const o=rd();if(o.id!==id)return;
+ if(v!==null&&ls.getItem(k)===v)return;run();if(wr(id,o.n+1))seen=o.n+1;later()}
+function attach(w){try{if(w.__giu)return;w.__giu=1;const S=w.localStorage,P=w.Storage.prototype,s1=P.setItem,r1=P.removeItem;
+  P.setItem=function(k,v){if(this===S&&keys.indexOf(k)>=0)return guard(k,String(v),()=>s1.call(this,k,v));return s1.apply(this,arguments)};
+  P.removeItem=function(k){if(this===S&&keys.indexOf(k)>=0)return guard(k,null,()=>r1.call(this,k));return r1.apply(this,arguments)};
+  w.addEventListener("focus",check);["pointerdown","keydown","input","change"].forEach(t=>w.addEventListener(t,check,true));
+  if(w.MediaRecorder){const R=w.MediaRecorder.prototype,st=R.start;R.start=function(){recs.add(this);return st.apply(this,arguments)}}
+  /* bản ghi âm mới cũng tính là một lượt lưu, để cửa sổ kia biết mà mở lại */
+  if(w.IDBObjectStore)["put","delete","clear"].forEach(m=>{const Q=w.IDBObjectStore.prototype,f=Q[m];Q[m]=function(){const r=f.apply(this,arguments);
+   if(this.transaction.db.name.slice(-3)!=="-bk"){const o=rd();if(wr(o.id,o.n+1)&&o.id===id)seen=o.n+1}return r}})}catch(e){}}
+
+/* ---- bản dự phòng chống tắt máy đột ngột ---- */
+let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(K+"-bk",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+function later(){const n=Date.now();if(!bt)bt0=n;clearTimeout(bt);bt=setTimeout(back,n-bt0>3000?0:500)}
+function back(){clearTimeout(bt);bt=0;if(gone||rd().id!==id)return Promise.resolve();const v={n:seen,v:keys.map(k=>ls.getItem(k))};
+ return db().then(d=>new Promise(ok=>{let t;try{t=d.transaction("a","readwrite",{durability:"strict"})}catch(e){t=d.transaction("a","readwrite")}t.objectStore("a").put(v,"x");t.oncomplete=t.onerror=t.onabort=()=>ok()})).catch(()=>{})}
+function look(){const n0=seen;db().then(d=>new Promise((ok,no)=>{const q=d.transaction("a").objectStore("a").get("x");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(b=>{
+  if(!b||!(b.n>n0)||gone||rd().id!==id)return;if(flag("-kp")){return}
+  try{keys.forEach((k,i)=>{if(b.v[i]==null)rm0.call(ls,k);else set0.call(ls,k,b.v[i])})}catch(e){return}
+  if(!wr(id,b.n+1))return;flag("-kp","1");again("k")}).catch(()=>{})}
+
+/* PDF: iPhone và iPad không vẽ được ảnh quá 16,7 triệu điểm (bài dài sẽ ra trang trắng) nên giảm độ nét vừa đủ */
+function scale(html){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),max=ios?14e6:2e8,maxH=ios?16000:32000;
+ const d=document.createElement("div");d.style.cssText="position:absolute;left:-9999px;top:0;width:760px";d.innerHTML=html;document.body.appendChild(d);const h=d.scrollHeight*1.12+600;d.remove();
+ return Math.max(.8,Math.min(2,Math.floor(100*Math.min(Math.sqrt(max/(760*h)),maxH/h))/100))}
+
+seen=rd().n;attach(window);if(!document.hidden)own();
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(bt)back()}else check()});
+addEventListener("pageshow",e=>{if(e.persisted)check()});addEventListener("pagehide",()=>{if(bt)back()});
+document.addEventListener("DOMContentLoaded",()=>{const w=flag("-moi");if(!w)return;setTimeout(()=>{const t=document.getElementById("toast");if(!t)return;
+ t.textContent=w==="k"?"Đã khôi phục bài làm gần nhất của em.":"Bài này đang mở ở 2 cửa sổ. Đây là bản mới nhất.";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),5000)},400)});
+return{attach,scale,back}})("bt-draft:"+location.pathname,null);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cambridge IELTS 20 · Test 2 · Section 1 (Caring for elderly, Q1–10) · Bài bổ trợ Listening</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
